@@ -2,6 +2,8 @@
 // One note as a page, in English or in its Chinese version. Both addresses draw this.
 import { render } from 'astro:content';
 import Page from '../layouts/Page.astro';
+import { linkGraph, shortTitle } from '../lib/links';
+import { opening, firstPicture } from '../lib/preview';
 import {
   getNotes,
   getTranslations,
@@ -39,6 +41,27 @@ const siblings = topic ? notesIn(topic.id, await getNotes()) : [];
 const place = siblings.findIndex((n) => n.id === note.id);
 const before = place > 0 ? siblings[place - 1] : undefined;
 const after = place >= 0 && place < siblings.length - 1 ? siblings[place + 1] : undefined;
+
+// The notes this one links to and the notes that link to it, for Related notes and link previews
+const all = await getNotes();
+const graph = linkGraph(all);
+const find = (id: string) => all.find((n) => n.id === id)!;
+const out = (graph.out.get(note.id) ?? []).map(find);
+const back = (graph.back.get(note.id) ?? []).map(find);
+const previews = Object.fromEntries(
+  out.map((n) => [noteUrl(n), { title: shortTitle(n.data.title), topic: topicOf(n)?.title ?? '', text: plainText(n.data.description) }]),
+);
+
+// Related notes, shown at the end: the notes this one links to, then the notes that link to it,
+// then its neighbours in the same topic, three at most
+const related: { note: Note; why: string }[] = [];
+const add = (n: Note | undefined, why: string) => {
+  if (n && n.id !== note.id && !related.some((r) => r.note.id === n.id) && related.length < 3) related.push({ note: n, why });
+};
+out.forEach((n) => add(n, 'Linked in this note'));
+back.forEach((n) => add(n, 'Links to this note'));
+[after, before, ...siblings].forEach((n) => add(n, `More in ${topic?.title ?? 'this topic'}`));
+const card = (n: Note) => ({ text: opening(n.body) || plainText(n.data.description), picture: firstPicture(n.body) });
 
 const contents = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)} min read`].filter(Boolean);
@@ -94,6 +117,32 @@ const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)
         <Content />
       </div>
 
+      {related.length > 0 && (
+        <section class="related" aria-label="Related notes">
+          <h2 class="related-h">Related notes</h2>
+          <div class="related-g">
+            {related.map(({ note: n, why }) => {
+              const c = card(n);
+              return (
+                <a class="rel" href={urlOf(n)}>
+                  {c.picture ? (
+                    <span class="s-pic"><img src={c.picture.src} alt={c.picture.alt} loading="lazy" decoding="async" /></span>
+                  ) : (
+                    <span class="s-pic s-plate" aria-hidden="true">
+                      <small>{topicOf(n)?.title ?? 'Note'}</small>
+                      <b>{n.data.series ? `No. ${n.data.series.order}` : ''}</b>
+                    </span>
+                  )}
+                  <span class="rel-why">{why}</span>
+                  <b class="rel-t">{shortTitle(titleOf(n))}</b>
+                  <span class="rel-o">{c.text}</span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {(before || after) && (
         <nav class="next-prev" aria-label="More in this topic">
           {before ? (
@@ -114,8 +163,9 @@ const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)
       )}
     </article>
 
+    <aside class="side">
     {contents.length > 1 && (
-      <aside class="toc" aria-label="On this page">
+      <div class="toc" aria-label="On this page">
         <p class="meta">On this page</p>
         <ul>
           {contents.map((h) => (
@@ -124,7 +174,9 @@ const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)
             </li>
           ))}
         </ul>
-      </aside>
+      </div>
     )}
+    </aside>
   </div>
+  <script type="application/json" class="peek-data" set:html={JSON.stringify(previews)} />
 </Page>

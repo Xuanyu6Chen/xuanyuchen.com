@@ -95,6 +95,9 @@ export async function getWork(): Promise<Piece[]> {
 
 export const workUrl = (entry: WorkEntry) => `/projects/${entry.id}/`;
 
+/** The pieces the home page shows under "Selected work". */
+export const getFeatured = async () => (await getWork()).filter(({ item }) => item.featured);
+
 /** 'open-source' -> 'Open source' */
 export function kindOf(entry: WorkEntry): string {
   const kind = entry.data.types[0];

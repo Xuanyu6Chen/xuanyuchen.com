@@ -8,6 +8,10 @@ export interface WorkItem {
   headline?: string; // large line of a text tile (defaults to the entry's description)
   steps?: string[]; // labels of a steps tile, in order
   current?: string; // the step drawn filled in
+  featured?: boolean; // shown under "Selected work" on the home page too
+  status?: string; // red line above the title on the Work page (defaults to the kicker, or "In progress · <current>")
+  summary?: string; // one line under the title on the Work page (defaults to the entry's description)
+  numbers?: { value: string; label: string }[]; // up to 3 headline numbers on the Work page, each { value: '…', label: '…' }
 }
 
 /** A topic on the Notes page. A note joins a topic through `series.id` in its front matter. */
@@ -45,19 +49,22 @@ export const site = {
   datedAddressesBefore: '2026-10-09',
 };
 
-/** Work page: which entries appear, in this order, and how each tile is drawn. */
+/** Work page (/work/): which entries appear, in this order, and how each tile is drawn.
+    The home page shows the ones marked `featured`. */
 export const work: WorkItem[] = [
   {
     slug: 'clip-h',
     tile: 'text',
     kicker: 'Paper · GenAI4Health @ NeurIPS 2026',
     headline: 'Are LLM-Generated Hypotheses Trustworthy?',
+    featured: true,
   },
   {
     slug: 'ai-syllabus-analysis',
     tile: 'steps',
     steps: ['Collect', 'Convert', 'Extract', 'Dataset', 'Fine-tune', 'Analyze'],
     current: 'Fine-tune',
+    featured: true,
   },
 ];
 

@@ -1,0 +1,1016 @@
+/* The Editorial look, laid over site.css (loaded after it in Page.astro): warm paper, ink rules,
+   one red-orange accent, serif titles. Dark mode is the same design on warm black. */
+
+:root {
+  --bg: #f3efe6;
+  --fg: #141210;
+  --muted: #776f63;
+  --line: #d8d1c3;
+  --card: #ebe5d8;
+  --paper: #f8f5ee;
+  --dot: #cfc6b4;
+  --marker: #f3d36b;
+  --acc: #d9481c;
+  --r: 0px;
+  --serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  /* one colour per subject, in the order the subjects first appear in site.config.ts */
+  --c1: #d9481c;
+  --c2: #6b4a8a;
+  --c3: #b8862b;
+  --c4: #2f6f5e;
+  --c5: #2b4f8a;
+  --c6: #8a5a2b;
+}
+.dark {
+  --bg: #15130f;
+  --fg: #eee7da;
+  --muted: #9a9184;
+  --line: #2f2a23;
+  --card: #1f1b15;
+  --paper: #1c1914;
+  --dot: #3a342b;
+  --marker: #6b5414;
+  --acc: #ef6a3d;
+  --c1: #ef6a3d;
+  --c2: #a585c7;
+  --c3: #d4a54a;
+  --c4: #5fae96;
+  --c5: #6f95d6;
+  --c6: #c48d5c;
+}
+
+/* ---------- Basics ---------- */
+body {
+  transition: background-color 0.3s, color 0.3s;
+}
+/* a faint paper grain over everything */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection {
+  background: var(--acc);
+  color: #fff;
+}
+:focus-visible {
+  outline-color: var(--acc);
+}
+.wrap {
+  max-width: 1240px;
+  padding: 0 28px;
+}
+/* small labels: dates, counts, kinds, in spaced capitals */
+.meta,
+.num,
+.type {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.type {
+  background: none !important;
+  padding: 0;
+  color: var(--acc) !important;
+}
+.ul {
+  background-image: linear-gradient(var(--acc), var(--acc));
+}
+.lead {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.25;
+}
+.progress {
+  height: 3px;
+  background: var(--acc);
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--fg);
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.brand {
+  font-weight: 500;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+}
+.tabs {
+  background: none;
+  padding: 0;
+  gap: 22px;
+  margin-right: 18px;
+  font-size: 12.5px;
+}
+.tab {
+  padding: 4px 0;
+  border-radius: 0;
+}
+.tab.on {
+  box-shadow: inset 0 -2px 0 var(--acc);
+}
+.tab-pill {
+  display: none;
+}
+.icon-btn {
+  border-radius: 0;
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------- The name ---------- */
+.hero {
+  padding: clamp(28px, 5vw, 56px) 0 clamp(28px, 4vw, 48px);
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(68px, 13vw, 184px);
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+}
+.hero h1 i {
+  color: var(--acc);
+}
+.tagline {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.6vw, 32px);
+  color: var(--fg);
+  border-top: 1px solid var(--fg);
+  padding-top: 18px;
+}
+
+/* ---------- Section headings ---------- */
+.sec {
+  align-items: baseline;
+  border-top: 3px double var(--fg);
+  padding-top: 14px;
+  margin-bottom: 30px;
+}
+.sec h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(40px, 5.4vw, 66px);
+  letter-spacing: -0.01em;
+}
+.more {
+  margin-left: auto;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.more:hover {
+  color: var(--acc);
+}
+
+/* ---------- Footer: an ink band across the whole width ---------- */
+.foot {
+  margin-top: clamp(80px, 10vw, 130px);
+  padding: 44px 0 40px;
+  border: 0;
+  background: var(--fg);
+  color: color-mix(in srgb, var(--bg) 70%, transparent);
+  box-shadow: 0 0 0 100vmax var(--fg);
+  clip-path: inset(0 -100vmax);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.foot a:hover {
+  color: var(--acc);
+}
+
+/* ---------- Work ---------- */
+.tiles {
+  gap: 28px;
+}
+.art {
+  border-radius: 0;
+}
+.tile:hover .art {
+  transform: translate(-4px, -4px);
+  box-shadow: 8px 8px 0 var(--acc);
+}
+.art-text small {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--acc);
+  opacity: 1;
+}
+.art-text b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(34px, 4.4vw, 62px);
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+}
+.art-fig {
+  background: var(--paper);
+  background-image: none;
+  border: 1px solid var(--line);
+}
+.pipe .pl {
+  stroke: var(--fg);
+  stroke-width: 1;
+}
+.pipe rect {
+  rx: 0;
+  stroke-width: 1;
+}
+.pipe rect.hot {
+  fill: var(--acc);
+  stroke: var(--acc);
+}
+.pipe text {
+  font-family: var(--serif);
+  font-size: 15px;
+  fill: var(--fg);
+}
+.pipe text.sn {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  fill: var(--muted);
+}
+.cap {
+  margin-top: 16px;
+}
+.name {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -0.01em;
+}
+
+/* Work page: each piece as a full spread, picture and text swapping sides (WorkSpreads.astro) */
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 70px);
+  align-items: center;
+  min-height: 78vh;
+  padding: 50px 0;
+  border-bottom: 1px solid var(--line);
+}
+.spread:last-child {
+  border-bottom: 0;
+}
+.spread.flip .spread-pic {
+  order: 2;
+}
+.spread-text {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+}
+.spread-no {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 88px;
+  line-height: 0.8;
+  color: var(--acc);
+}
+.spread-status {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--acc);
+}
+.spread h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(40px, 4.6vw, 64px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+.spread h3 a {
+  transition: color 0.2s;
+}
+.spread h3 a:hover,
+.spread:has(.spread-pic:hover) h3 a {
+  color: var(--acc);
+}
+.spread-sum {
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+.spread-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--fg);
+  border-bottom: 1px solid var(--line);
+}
+.spread-nums div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.spread-nums dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 44px;
+  line-height: 1;
+}
+.spread-nums dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+/* placeholders, shown only while `npm run dev` runs */
+.spread-nums.draft dd,
+.spread-nums.draft dt {
+  justify-self: start;
+  align-self: flex-start;
+  padding: 0 6px;
+  border: 1px dashed var(--acc);
+  color: var(--acc);
+}
+.spread-more {
+  justify-self: start;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid var(--acc);
+  padding-bottom: 2px;
+}
+.spread-more:hover {
+  color: var(--acc);
+}
+@media (max-width: 820px) {
+  .spread {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 22px;
+  }
+  .spread.flip .spread-pic {
+    order: 0;
+  }
+  .spread-no {
+    font-size: 60px;
+  }
+  .spread-nums dd {
+    font-size: 30px;
+  }
+}
+
+/* Home: the latest notes, below the selected work */
+.latest-h {
+  margin-top: clamp(64px, 9vw, 110px);
+}
+
+/* ---------- One piece of work ---------- */
+.back {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.d-head h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(54px, 9vw, 128px);
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+.d-head {
+  margin-top: 40px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--fg);
+}
+.d-links a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--acc);
+}
+
+/* ---------- Notes: the switch between arrangements ---------- */
+.seg {
+  display: flex;
+  gap: 22px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.seg-pill {
+  display: none;
+}
+.seg-b {
+  text-transform: inherit;
+  letter-spacing: inherit;
+  padding: 4px 0;
+  border-radius: 0;
+  color: var(--muted) !important;
+}
+.seg-b[aria-pressed='true'] {
+  color: var(--fg) !important;
+  box-shadow: inset 0 -2px 0 var(--acc);
+}
+
+/* By date: one heading per year */
+.yr-h {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 34px;
+  color: var(--fg);
+  margin-left: 0;
+}
+
+/* ---------- One note ---------- */
+.note-head {
+  padding-bottom: 28px;
+  border-bottom: 3px double var(--fg);
+}
+.note-head h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(44px, 6.6vw, 92px);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+.lang {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0;
+}
+.lang a {
+  border-radius: 0;
+}
+.lang a[aria-current] {
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: none;
+}
+.in-topic {
+  border-radius: 0;
+  background: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.in-topic [aria-current] {
+  color: var(--acc);
+}
+.prose {
+  font-size: 18px;
+  line-height: 1.72;
+}
+/* the first letter of an English note, large and in the accent colour */
+html[lang='en'] .note article > .prose:last-of-type > p:first-child::first-letter {
+  float: left;
+  padding: 0.06em 0.1em 0 0;
+  font-family: var(--serif);
+  font-size: 4.6em;
+  line-height: 0.8;
+  color: var(--acc);
+}
+.prose h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.2em;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+.prose h3 {
+  font-size: 0.86em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.prose h4 {
+  border-left-color: var(--acc);
+}
+.prose a {
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--acc);
+  transition: background-color 0.2s;
+}
+.prose a:hover {
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+}
+.prose .callout {
+  border-radius: 0;
+  border: 1px solid var(--fg);
+  background: var(--paper);
+}
+.prose .callout-title {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--acc);
+}
+.prose img {
+  border-radius: 0;
+  border: 1px solid var(--line);
+}
+.prose img + em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+}
+.prose code,
+.prose pre {
+  border-radius: 0;
+}
+.next-prev {
+  gap: 0;
+  border-top: 3px double var(--fg);
+  margin-top: 64px;
+}
+.next-prev a {
+  border-radius: 0;
+  background: none;
+  padding: 22px 0;
+}
+.next-prev a:hover {
+  background: none;
+  color: inherit;
+}
+.next-prev a.next {
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+.next-prev b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(22px, 2.4vw, 28px);
+  letter-spacing: 0;
+  transition: color 0.2s;
+}
+.next-prev a:hover b {
+  color: var(--acc);
+}
+
+/* The column beside a note: "On this page" */
+.side {
+  display: grid;
+  gap: 30px;
+  align-content: start;
+}
+@media (min-width: 1000px) {
+  .note {
+    grid-template-columns: minmax(0, 68ch) 250px;
+  }
+  .side {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    max-height: calc(100vh - 120px);
+    overflow: auto;
+  }
+  .side .toc {
+    position: static;
+    max-height: none;
+  }
+}
+/* The card that shows when hovering a link to another note */
+.peek {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  width: 320px;
+  padding: 16px 18px;
+  border: 1px solid var(--fg);
+  background: var(--paper);
+  box-shadow: 8px 8px 0 var(--line);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.peek.on {
+  opacity: 1;
+  transform: none;
+}
+.peek small {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--acc);
+}
+.peek b {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 23px;
+  line-height: 1.1;
+  color: var(--fg);
+}
+
+/* ---------- Search and the missing page ---------- */
+.search {
+  border-radius: 0;
+  border: 1px solid var(--fg);
+  box-shadow: 12px 12px 0 color-mix(in srgb, var(--fg) 20%, transparent);
+}
+.search-list b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 21px;
+  letter-spacing: 0;
+}
+kbd {
+  border-radius: 0;
+}
+.lost h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 16px;
+  }
+  .topbar {
+    letter-spacing: 0.08em;
+  }
+  .tabs {
+    gap: 14px;
+    margin-right: 6px;
+  }
+  .sec {
+    flex-wrap: wrap;
+  }
+  .seg {
+    margin-left: 0;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .next-prev {
+    grid-template-columns: 1fr;
+  }
+  .next-prev a.next {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+  }
+}
+
+/* ---------- Notes, By date: each note as an article ---------- */
+.feed {
+  border-top: 1px solid var(--fg);
+}
+.story a {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 260px;
+  gap: 32px;
+  align-items: start;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+.s-date {
+  padding-top: 4px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.s-text {
+  display: grid;
+  gap: 10px;
+}
+.s-kick {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--acc);
+}
+.s-title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.04;
+  transition: color 0.2s;
+}
+.s-open {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 60ch;
+}
+.s-more {
+  font-size: 13px;
+  border-bottom: 1px solid var(--acc);
+  justify-self: start;
+  padding-bottom: 1px;
+}
+.story a:hover .s-title {
+  color: var(--acc);
+}
+.s-pic {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.s-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.story a:hover .s-pic img {
+  transform: scale(1.04);
+}
+/* a note with no picture gets a plate of type instead */
+.s-plate {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+  background: var(--paper);
+}
+.s-plate small {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.s-plate b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 52px;
+  line-height: 0.9;
+  color: var(--acc);
+}
+.dark .s-pic:not(.s-plate) {
+  background: #f3efe6;
+}
+/* the newest note leads, with a large picture */
+.story.top-story a {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: 'pic text' 'pic date';
+  gap: 14px 40px;
+  padding: 36px 0 40px;
+}
+.story.top-story .s-pic {
+  grid-area: pic;
+}
+.story.top-story .s-text {
+  grid-area: text;
+}
+.story.top-story .s-date {
+  grid-area: date;
+  align-self: end;
+}
+.story.top-story .s-title {
+  font-size: clamp(38px, 4.6vw, 60px);
+}
+.story.top-story .s-open {
+  font-size: 18px;
+}
+@media (max-width: 860px) {
+  .story a,
+  .story.top-story a {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'pic' 'date' 'text';
+    gap: 12px;
+  }
+  .s-pic {
+    grid-area: pic;
+    order: -1;
+  }
+  .s-date {
+    order: -1;
+  }
+  .story:not(.top-story) .s-pic {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* ---------- Notes, Contents: each topic as a book's table of contents ---------- */
+.contents {
+  display: none;
+}
+html[data-nv='contents'] .contents {
+  display: grid;
+  gap: 70px;
+}
+.book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 48px;
+  border-top: 1px solid var(--fg);
+  padding-top: 22px;
+}
+.book-k {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--acc);
+}
+.book-h h3 {
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(36px, 4.2vw, 56px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+.book-a {
+  margin-top: 16px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.book-part {
+  margin: 26px 0 6px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 24px;
+}
+.book-part:first-child {
+  margin-top: 0;
+}
+.book-part span {
+  display: block;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.book-l a {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+}
+.book-n {
+  min-width: 26px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.book-t {
+  font-size: 17px;
+  line-height: 1.35;
+  transition: color 0.2s;
+}
+.book-dots {
+  flex: 1;
+  min-width: 20px;
+  border-bottom: 1px dotted var(--dot);
+  translate: 0 -4px;
+}
+.book-l time {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.book-l a:hover .book-t {
+  color: var(--acc);
+}
+
+/* ---------- A note: related notes at the end ---------- */
+.related {
+  margin-top: 64px;
+  border-top: 3px double var(--fg);
+  padding-top: 16px;
+}
+.related-h {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 36px;
+  letter-spacing: 0;
+  margin-bottom: 20px;
+}
+.related-g {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.rel {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.rel .s-plate b {
+  font-size: 40px;
+}
+.rel-why {
+  margin-top: 6px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--acc);
+}
+.rel-t {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 23px;
+  line-height: 1.08;
+  transition: color 0.2s;
+}
+.rel-o {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rel:hover .rel-t {
+  color: var(--acc);
+}
+.rel:hover .s-pic img {
+  transform: scale(1.04);
+}
+.related + .next-prev {
+  margin-top: 40px;
+}
+@media (max-width: 860px) {
+  .book {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .book-l time,
+  .book-dots {
+    display: none;
+  }
+  .related-g {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rel {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 4px 14px;
+  }
+  .rel .s-pic {
+    grid-area: auto;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    aspect-ratio: 4 / 3;
+  }
+  .rel-why,
+  .rel-t {
+    grid-column: 2;
+  }
+  .rel-why {
+    margin-top: 0;
+    align-self: end;
+  }
+  .rel .s-plate {
+    padding: 10px;
+  }
+  .rel .s-plate small {
+    display: none;
+  }
+  .rel .s-plate b {
+    font-size: 28px;
+  }
+  .rel-o {
+    display: none;
+  }
+}
+
+/* on the home page the section rule above already opens the list */
+.latest-h + .feed {
+  border-top: 0;
+}
+
+/* Work and Notes have no name above them: their own title is set large instead */
+#views.plain > .sec:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+#views.plain > .sec:first-child h2 {
+  font-size: clamp(72px, 12vw, 160px);
+  line-height: 0.9;
+}

@@ -1,0 +1,64 @@
+---
+// The Work page: each piece as a full spread, picture and text swapping sides.
+// The picture is a tile, so it grows into the piece's page when clicked (src/scripts/site.ts, "open").
+// Status, summary and numbers come from site.config.ts. While `npm run dev` runs, a piece without
+// numbers shows dashed placeholders; the built site leaves the row out.
+import WorkPicture from './WorkPicture.astro';
+import { workUrl, type Piece } from '../lib/content';
+
+interface Props {
+  pieces: Piece[];
+}
+const { pieces } = Astro.props;
+const no = (i: number) => String(i + 1).padStart(2, '0');
+const statusOf = ({ item }: Piece) => item.status ?? item.kicker ?? (item.current ? `In progress · ${item.current}` : '');
+const draft = import.meta.env.DEV;
+---
+
+<div class="spreads">
+  {
+    pieces.map((piece, i) => {
+      const { item, entry } = piece;
+      const numbers = (item.numbers ?? []).slice(0, 3);
+      return (
+        <article class:list={['spread', { flip: i % 2 === 1 }]} data-rv>
+          <a class="tile spread-pic" href={workUrl(entry)} data-slug={entry.id} tabindex="-1" aria-hidden="true">
+            <WorkPicture item={item} fallback={entry.data.description} />
+          </a>
+          <div class="spread-text">
+            <span class="spread-no">{no(i)}</span>
+            {statusOf(piece) && <p class="spread-status">{statusOf(piece)}</p>}
+            <h3>
+              <a href={workUrl(entry)}>{entry.data.title}</a>
+            </h3>
+            <p class="spread-sum">{item.summary ?? entry.data.description}</p>
+            {numbers.length > 0 ? (
+              <dl class="spread-nums">
+                {numbers.map((n) => (
+                  <div>
+                    <dt>{n.label}</dt>
+                    <dd>{n.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              draft && (
+                <dl class="spread-nums draft" title="Fill in `numbers` for this piece in site.config.ts">
+                  {[1, 2, 3].map(() => (
+                    <div>
+                      <dt>what it counts</dt>
+                      <dd>00</dd>
+                    </div>
+                  ))}
+                </dl>
+              )
+            )}
+            <a class="spread-more" href={workUrl(entry)}>
+              Read the case →
+            </a>
+          </div>
+        </article>
+      );
+    })
+  }
+</div>

@@ -1,0 +1,17 @@
+---
+// Work: every piece named in site.config.ts, in that order, each as a full spread (WorkSpreads.astro).
+// The home page shows only the selected ones, as tiles.
+import Page from '../layouts/Page.astro';
+import WorkSpreads from '../components/WorkSpreads.astro';
+import { getWork } from '../lib/content';
+
+const pieces = await getWork();
+---
+
+<Page title="Work">
+  <div class="sec" data-rv>
+    <h2>Work</h2>
+    <span class="more">{pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'}</span>
+  </div>
+  <WorkSpreads pieces={pieces} />
+</Page>

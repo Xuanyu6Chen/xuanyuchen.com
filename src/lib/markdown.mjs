@@ -168,6 +168,18 @@ function wikilinks(value, notes) {
   return out.filter((node) => node.type !== 'text' || node.value);
 }
 
+// The notes a text links to, by file name: [[Note]], [[Note|text]], [[Note#Heading]]. Pictures and
+// embeds (![[...]]) and links within the same note ([[#Heading]]) are left out. Used for the Notes map.
+export function wikiTargets(value) {
+  const names = [];
+  for (const m of value.matchAll(/(!?)\[\[([^[\]|#]*)(?:#([^[\]|]*))?(?:\|([^[\]]*))?\]\]/g)) {
+    if (m[1]) continue;
+    const name = m[2].split('/').pop().replace(/\.md$/, '').trim();
+    if (name) names.push(name);
+  }
+  return names;
+}
+
 // ==text== becomes <mark>, also around bold, italics or a link. A pair counts when the opening
 // == touches the text after it and the closing == touches the text before it.
 function highlights(children) {

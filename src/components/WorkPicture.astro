@@ -23,6 +23,7 @@ const gap = steps.length > 1 ? (width - edge * 2) / (steps.length - 1) : 0;
         <path class="pl" d={`M${edge} 60 H${width - edge}`} />
         {steps.map((step, i) => (
           <g>
+            <text class="sn" x={edge + gap * i} y="30">{String(i + 1).padStart(2, '0')}</text>
             <rect class:list={[{ hot: step === item.current }]} x={edge + gap * i - 16} y="44" width="32" height="32" rx="5" />
             <text x={edge + gap * i} y="104">
               {step}

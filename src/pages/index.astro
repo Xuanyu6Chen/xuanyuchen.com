@@ -1,27 +1,33 @@
 ---
-// Work: the home page. A gallery of the pieces named in site.config.ts.
+// The home page: the name, the selected work (site.config.ts, `featured`) and the latest notes.
+// Everything else has its own page: Work at /work/, Notes at /posts/.
 import Page from '../layouts/Page.astro';
-import WorkPicture from '../components/WorkPicture.astro';
-import { getWork, kindOf, workUrl } from '../lib/content';
+import WorkTiles from '../components/WorkTiles.astro';
+import NoteStory from '../components/NoteStory.astro';
+import { getFeatured, getNotes } from '../lib/content';
 
-const pieces = await getWork();
+const featured = await getFeatured();
+const latest = (await getNotes()).slice(0, 3); // the 3 newest
 ---
 
 <Page name>
-  <div class="sec" data-rv><h2>Work</h2></div>
-  <div class="tiles">
-    {
-      pieces.map(({ item, entry }) => (
-        <a class="tile" href={workUrl(entry)} data-slug={entry.id} data-rv>
-          <WorkPicture item={item} fallback={entry.data.description} />
-          <div class="cap">
-            <span class="name">
-              <span class="ul">{entry.data.title}</span>
-            </span>
-            {kindOf(entry) && <span class="type">{kindOf(entry)}</span>}
-          </div>
-        </a>
-      ))
-    }
+  {
+    featured.length > 0 && (
+      <>
+        <div class="sec" data-rv>
+          <h2>Selected work</h2>
+          <a class="more" href="/work/">All work &rarr;</a>
+        </div>
+        <WorkTiles pieces={featured} />
+      </>
+    )
+  }
+
+  <div class="sec latest-h" data-rv>
+    <h2>Latest notes</h2>
+    <a class="more" href="/posts/">All notes &rarr;</a>
   </div>
+  <ol class="feed">
+    {latest.map((note) => <NoteStory note={note} />)}
+  </ol>
 </Page>

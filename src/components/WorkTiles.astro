@@ -1,0 +1,27 @@
+---
+// A gallery of work tiles. The home page shows the selected pieces, the Work page all of them.
+// Each tile's picture grows into its page when clicked (src/scripts/site.ts, "open").
+import WorkPicture from './WorkPicture.astro';
+import { kindOf, workUrl, type Piece } from '../lib/content';
+
+interface Props {
+  pieces: Piece[];
+}
+const { pieces } = Astro.props;
+---
+
+<div class="tiles">
+  {
+    pieces.map(({ item, entry }) => (
+      <a class="tile" href={workUrl(entry)} data-slug={entry.id} data-rv>
+        <WorkPicture item={item} fallback={entry.data.description} />
+        <div class="cap">
+          <span class="name">
+            <span class="ul">{entry.data.title}</span>
+          </span>
+          {kindOf(entry) && <span class="type">{kindOf(entry)}</span>}
+        </div>
+      </a>
+    ))
+  }
+</div>

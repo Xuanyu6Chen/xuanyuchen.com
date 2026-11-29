@@ -1,9 +1,9 @@
 ---
-// The bar at the top: the name, the Work | Notes switch, search, and the light/dark button.
+// The bar at the top: the name (the home page), the Work | Notes switch, search, and the light/dark button.
 import { site } from '../../site.config';
 
 const tabs = [
-  { id: 'work', name: 'Work', href: '/' },
+  { id: 'work', name: 'Work', href: '/work/' },
   { id: 'notes', name: 'Notes', href: '/posts/' },
 ];
 
@@ -11,7 +11,7 @@ const tabs = [
 const path = Astro.url.pathname;
 const active = path.startsWith('/posts')
   ? 'notes'
-  : path === '/' || path.startsWith('/projects')
+  : path.startsWith('/work') || path.startsWith('/projects')
     ? 'work'
     : '';
 ---

@@ -11,9 +11,12 @@ const lessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').m
 /* 1. Page changes.
    Astro runs every navigation as a view transition and writes its "direction" on <html>.
    Here the direction is set to what the navigation means, and site.css picks the animation:
-     tab-fwd / tab-back  Work <-> Notes: the part under the name slides sideways
-     open / close        a tile grows into its page, and shrinks back                       */
-const tabOf = (path: string) => (path === '/' ? 'work' : /^\/posts\/?$/.test(path) ? 'notes' : '');
+     tab-fwd / tab-back  between Home, Work and Notes: the page slides sideways
+     open / close        a tile (on Home or Work) grows into its page, and shrinks back     */
+const tabs = ['home', 'work', 'notes'];
+const tabOf = (path: string) =>
+  path === '/' ? 'home' : /^\/work\/?$/.test(path) ? 'work' : /^\/posts\/?$/.test(path) ? 'notes' : '';
+const hasTiles = (path: string) => tabOf(path) === 'home' || tabOf(path) === 'work';
 const workOf = (path: string) => path.match(/^\/projects\/([^/]+)\/?$/)?.[1] ?? '';
 const markTile = (doc: Document, slug: string) =>
   doc.querySelector(`.tile[data-slug="${CSS.escape(slug)}"]`)?.setAttribute('data-vt', '');
@@ -25,11 +28,11 @@ document.addEventListener('astro:before-preparation', (event) => {
   const to = event.to.pathname;
   closing = '';
   if (tabOf(from) && tabOf(to) && tabOf(from) !== tabOf(to)) {
-    event.direction = tabOf(to) === 'notes' ? 'tab-fwd' : 'tab-back';
-  } else if (tabOf(from) === 'work' && workOf(to)) {
+    event.direction = tabs.indexOf(tabOf(to)) > tabs.indexOf(tabOf(from)) ? 'tab-fwd' : 'tab-back';
+  } else if (hasTiles(from) && workOf(to)) {
     event.direction = 'open';
     markTile(document, workOf(to)); // the tile that was clicked becomes the picture of the next page
-  } else if (workOf(from) && tabOf(to) === 'work') {
+  } else if (workOf(from) && hasTiles(to)) {
     event.direction = 'close';
     closing = workOf(from);
   }
@@ -105,30 +108,20 @@ function onScroll() {
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
 
-/* 4. Notes: click a topic and its list unfolds */
-document.addEventListener('click', (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest('.topic-h');
-  if (!button?.parentElement) return;
-  const open = button.parentElement.classList.toggle('open');
-  button.setAttribute('aria-expanded', String(open));
-  button.parentElement.querySelector('.fold')?.toggleAttribute('inert', !open);
-});
+/* 5. Notes: By date or Contents. <html data-nv> says which; the stylesheet shows that one. */
+const arrangements = ['date', 'contents'];
 
-/* 5. Notes: arranged by card, by topic or by date. <html data-nv> says which; site.css shows
-      that one. In the code the three are 'topic' (by card), 'subject' (by topic) and 'date'. */
-const arrangements = ['topic', 'subject', 'date'];
 const showArrangement = () =>
   document
     .querySelectorAll<HTMLElement>('.seg-b')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nv === (root.dataset.nv ?? 'topic'))));
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nv === (root.dataset.nv ?? 'date'))));
 
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
   const button = event.target.closest<HTMLElement>('.seg-b');
   if (!button) return;
-  const view = arrangements.includes(button.dataset.nv ?? '') ? button.dataset.nv! : 'topic';
-  const from = root.dataset.nv ?? 'topic';
+  const view = arrangements.includes(button.dataset.nv ?? '') ? button.dataset.nv! : 'date';
+  const from = root.dataset.nv ?? 'date';
   if (from === view) return;
 
   const apply = () => {
@@ -422,6 +415,38 @@ function linkDetails(figure: HTMLElement) {
 
 window.addEventListener('resize', () => refit());
 
+/* Link previews: on a note, hovering a link to another note shows a card with its title and
+   description. The cards come from the page (NoteView). */
+let peek: HTMLElement | undefined;
+function linkPreviews() {
+  const holder = document.querySelector('.peek-data');
+  if (!holder) return;
+  const cards: Record<string, { title: string; topic: string; text: string }> = JSON.parse(holder.textContent || '{}');
+  peek ??= Object.assign(document.createElement('div'), { className: 'peek', role: 'tooltip' });
+  if (!peek.isConnected) document.body.append(peek);
+  document.querySelectorAll<HTMLAnchorElement>('.prose a[href^="/posts/"]').forEach((a) => {
+    const url = a.pathname.endsWith('/') ? a.pathname : a.pathname + '/';
+    const card = cards[url];
+    if (!card) return;
+    a.addEventListener('mouseenter', () => {
+      peek!.replaceChildren();
+      const small = document.createElement('small');
+      small.textContent = card.topic;
+      const b = document.createElement('b');
+      b.textContent = card.title;
+      peek!.append(small, b, card.text);
+      const r = a.getBoundingClientRect();
+      peek!.style.left = `${Math.min(r.left + scrollX, scrollX + innerWidth - 336)}px`;
+      peek!.style.top = `${r.bottom + scrollY + 10}px`;
+      peek!.classList.add('on');
+    });
+    a.addEventListener('mouseleave', () => {
+      peek!.classList.remove('on');
+    });
+  });
+}
+document.addEventListener('astro:before-swap', () => peek?.classList.remove('on'));
+
 // Runs on the first load and after every page change
 document.addEventListener('astro:page-load', () => {
   drawDiagrams();
@@ -429,4 +454,5 @@ document.addEventListener('astro:page-load', () => {
   findSections();
   onScroll();
   showArrangement();
+  linkPreviews();
 });
