@@ -33,9 +33,10 @@ src/
   lib/covers.ts        reads content/covers/ and checks each drawing
   lib/markdown.mjs     touch-ups applied to every note as it is built
   layouts/Page.astro   the frame around every page: top bar, name, the page, footer
-  components/          TopBar, Name, NoteView, WorkPicture, Search, Forward
+  components/          TopBar, Name, NoteView, NoteStory, NoteCover, SeriesList, WorkTiles, WorkSpreads, WorkPicture, Search, Forward
   pages/               one file per address (table below)
-  styles/site.css      the whole look
+  styles/site.css      the base look
+  styles/editorial.css the editorial look on top of it: colours, type, note rows, covers
   scripts/site.ts      everything that happens in the browser
 astro.config.ts        build settings
 .github/workflows/     deploy.yml publishes the site
@@ -43,7 +44,8 @@ astro.config.ts        build settings
 
 | Address | Built by |
 |---|---|
-| `/` | `src/pages/index.astro` (Work) |
+| `/` | `src/pages/index.astro` (home: the name, the `featured` work, the 3 latest notes) |
+| `/work/` | `src/pages/work.astro` (Work) |
 | `/projects/<name>/` | `src/pages/projects/[slug].astro` (one piece of work) |
 | `/posts/` | `src/pages/posts/index.astro` (Notes) |
 | `/posts/<name>/` | `src/pages/posts/[slug].astro` (one note) |
@@ -52,7 +54,7 @@ astro.config.ts        build settings
 | anything else | `src/pages/404.astro` |
 
 Old addresses still answer and forward to the current one: the dated note addresses used before
-October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` and `/about/`.
+October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/about/`.
 
 ## How it fits together
 
@@ -99,10 +101,10 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` and `/about/`.
 2. Pictures go in `public/images/<topic>/` and are written as
    `![What it shows](/images/<topic>/file.png)`. A line of italics directly under a picture
    becomes its caption.
-3. A new topic is one line in `topics` in `site.config.ts`; its `subject` is shown on its
-   card and is the heading the card sits under in "By topic", and `about` is a line shown first when the card is opened. `sections` (optional) splits
-   the opened card into folds that open and close on their own, each starting at a note's `order`;
-   notes before the first section stay loose. A note whose topic is not listed
+3. A new topic is one line in `topics` in `site.config.ts`; its `subject` is shown above each
+   of its notes' titles and sets their cover colour, and `about` is a line shown under the topic in
+   Contents. `sections` (optional) splits the topic in Contents into parts, each starting at a
+   note's `order`; notes before the first section stay loose. A note whose topic is not listed
    there shows under "Other notes".
 
 4. Beyond standard Markdown, a note may use what Obsidian writes (`src/lib/markdown.mjs`):
@@ -166,7 +168,8 @@ The note then shows an `EN | 中文` switch beside its date, and the Chinese tex
    ```
 
 2. Add it to `work` in `site.config.ts`, which also says how its tile is drawn (a line of type,
-   or a row of labelled steps). **Only entries listed there are published.** A file in
+   or a row of labelled steps). `featured: true` also shows it under "Selected work" on the home
+   page; `status`, `summary` and `numbers` are optional lines on the Work page. **Only entries listed there are published.** A file in
    `content/work/` that is not listed is left out of the build.
 
 ## Publishing
