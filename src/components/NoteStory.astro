@@ -1,18 +1,18 @@
 ---
-// One note as an article row: date, topic, title, its opening sentences and its first picture
-// (a plate of type when it has none). Used on the home page and in Notes, By date.
+// One note as an article row: date, topic, title, its opening sentences and its cover
+// (NoteCover.astro). Used on the home page and in Notes, By date.
 import { longDate, noteUrl, plainText, topicOf, type Note } from '../lib/content';
 import { shortTitle } from '../lib/links';
-import { opening, firstPicture } from '../lib/preview';
+import { opening } from '../lib/preview';
+import NoteCover from './NoteCover.astro';
 
 interface Props {
   note: Note;
-  lead?: boolean; // the first story: a large picture beside it
+  lead?: boolean; // the first story: a large cover beside it
 }
 const { note, lead = false } = Astro.props;
 const topic = topicOf(note);
 const text = opening(note.body) || plainText(note.data.description);
-const picture = firstPicture(note.body);
 ---
 
 <li class:list={['story', { 'top-story': lead }]} data-rv>
@@ -27,17 +27,8 @@ const picture = firstPicture(note.body);
       {text && <span class="s-open">{text}</span>}
       <span class="s-more">Read the note &rarr;</span>
     </span>
-    {
-      picture ? (
-        <span class="s-pic">
-          <img src={picture.src} alt={picture.alt} loading="lazy" decoding="async" />
-        </span>
-      ) : (
-        <span class="s-pic s-plate" aria-hidden="true">
-          <small>{topic?.title ?? 'Note'}</small>
-          <b>{note.data.series ? `No. ${note.data.series.order}` : shortTitle(note.data.title)}</b>
-        </span>
-      )
-    }
+    <span class="s-pic s-cover">
+      <NoteCover note={note} />
+    </span>
   </a>
 </li>

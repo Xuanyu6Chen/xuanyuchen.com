@@ -25,10 +25,12 @@ content/
   notes/               one Markdown file per note
     zh/                the Chinese version of a note, under the same file name
   work/                one Markdown file per piece of work
+  covers/              one drawing per note for its cover, under the note's file name (.svg)
 public/                served as is: images, icon, link-preview picture, robots.txt
 src/
   content.config.ts    what a note and a work entry must contain
   lib/content.ts       reads content/ and answers questions about it (address, topic, dates)
+  lib/covers.ts        reads content/covers/ and checks each drawing
   lib/markdown.mjs     touch-ups applied to every note as it is built
   layouts/Page.astro   the frame around every page: top bar, name, the page, footer
   components/          TopBar, Name, NoteView, WorkPicture, Search, Forward
@@ -118,6 +120,28 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` and `/about/`.
    | `[[Note]]`, `[[Note\|shown text]]`, `[[Note#Heading]]` | a link to that note if it is published, plain text if not. `Note` is the site file name |
 
 A note with `draft: true`, or a `pubDate` in the future, appears in `npm run dev` only.
+
+### A cover
+
+Every note has a cover: its subject's cloth colour (`editorial.css`, `.cover[data-subject]`),
+a gold frame, the series name at the top left and the part number at the top right, both taken
+from the title (`Money and Banking (19): …`). The middle is the note's own drawing:
+`content/covers/<same file name>.svg`. Without one, the number sits large in the middle.
+
+A drawing shows **one** thing from the note: its main formula, its main graph, or a symbol for
+its main idea.
+
+| Rule | Why |
+|---|---|
+| `viewBox="0 0 240 140"`, drawing centred in it | every cover places it in the same box, so covers line up |
+| lines in `currentColor`, `fill="none"`, main lines 2.4 wide | they print in the cover's gold and match the other covers |
+| labels: `<text>` (sans, light ivory); `class="serif"` for serif; `class="gold"` for gold | the cover styles them; no fonts or colours in the file |
+| dots: `<circle class="dot">`; axes: `class="ax"`; dashed: `class="dash"`; faint: `class="dim"` | the same look on every cover |
+| graph axes: origin `(44, 122)`, x to 216, y up to 12 | graphs sit the same way on every cover |
+| subscripts and superscripts: a `<tspan>` with `dy` and a smaller `font-size`, not ₀ ₁ ᵀ | the serif has no such glyphs and would fall back to another font |
+
+The build stops on a file that is not one `<svg>` with a viewBox, and warns about a file whose
+name matches no note or that uses a fixed colour. Scripts inside a file are removed.
 
 ### A Chinese version
 

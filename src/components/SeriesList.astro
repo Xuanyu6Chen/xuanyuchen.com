@@ -1,0 +1,29 @@
+---
+// The notes in this note's topic, in order, the current one marked. Shown twice by NoteView:
+// in the left column on wide screens (short titles) and under the title elsewhere (full titles).
+interface Props {
+  topic: string;
+  place: number; // the current note's position, from 0
+  items: { href: string; title: string; short: string; current: boolean }[];
+  short?: boolean; // titles without the "Series (n):" part, for the narrow left column
+  class?: string;
+}
+const { topic, place, items, short = false, class: extra } = Astro.props;
+---
+
+<nav class:list={['in-topic', extra]} aria-label={`Notes in ${topic}`}>
+  <p class="meta">{topic} · part {place + 1} of {items.length}</p>
+  <ol>
+    {
+      items.map((item) => (
+        <li>
+          {item.current ? (
+            <span aria-current="page">{short ? item.short : item.title}</span>
+          ) : (
+            <a href={item.href}>{short ? item.short : item.title}</a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

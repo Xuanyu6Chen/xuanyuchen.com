@@ -1,20 +1,25 @@
 /* The Editorial look, laid over site.css (loaded after it in Page.astro): warm paper, ink rules,
-   one red-orange accent, serif titles. Dark mode is the same design on warm black. */
+   a gold accent, serif titles. Dark mode is the same design on warm black.
+   Two golds: --acc (deep, readable as small text on the paper) and --gold (brighter, for large
+   type and filled marks). --acc-ink is the gold used on an ink-coloured card (the dark tiles). */
 
 :root {
-  --bg: #f3efe6;
+  --bg: #f4efe4;
+  --foil: #d9ad4a; /* gold foil on covers */
   --fg: #141210;
   --muted: #776f63;
   --line: #d8d1c3;
   --card: #ebe5d8;
   --paper: #f8f5ee;
   --dot: #cfc6b4;
-  --marker: #f3d36b;
-  --acc: #d9481c;
+  --marker: #f1dc9a;
+  --acc: #8a5f00;
+  --gold: #b0820f;
+  --acc-ink: #e2b54e;
   --r: 0px;
   --serif: 'Instrument Serif', ui-serif, Georgia, serif;
   /* one colour per subject, in the order the subjects first appear in site.config.ts */
-  --c1: #d9481c;
+  --c1: #8a5f00;
   --c2: #6b4a8a;
   --c3: #b8862b;
   --c4: #2f6f5e;
@@ -29,9 +34,11 @@
   --card: #1f1b15;
   --paper: #1c1914;
   --dot: #3a342b;
-  --marker: #6b5414;
-  --acc: #ef6a3d;
-  --c1: #ef6a3d;
+  --marker: #5c4710;
+  --acc: #e2b54e;
+  --gold: #e9c25e;
+  --acc-ink: #8a5f00;
+  --c1: #e2b54e;
   --c2: #a585c7;
   --c3: #d4a54a;
   --c4: #5fae96;
@@ -54,7 +61,7 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 ::selection {
-  background: var(--acc);
+  background: var(--gold);
   color: #fff;
 }
 :focus-visible {
@@ -89,7 +96,7 @@ body::after {
 }
 .progress {
   height: 3px;
-  background: var(--acc);
+  background: var(--gold);
 }
 
 /* ---------- Top bar ---------- */
@@ -140,7 +147,7 @@ body::after {
   line-height: 0.86;
 }
 .hero h1 i {
-  color: var(--acc);
+  color: var(--gold);
 }
 .tagline {
   font-family: var(--serif);
@@ -201,14 +208,14 @@ body::after {
 }
 .tile:hover .art {
   transform: translate(-4px, -4px);
-  box-shadow: 8px 8px 0 var(--acc);
+  box-shadow: 8px 8px 0 var(--gold);
 }
 .art-text small {
   font-family: var(--sans);
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--acc);
+  color: var(--acc-ink);
   opacity: 1;
 }
 .art-text b {
@@ -232,8 +239,8 @@ body::after {
   stroke-width: 1;
 }
 .pipe rect.hot {
-  fill: var(--acc);
-  stroke: var(--acc);
+  fill: var(--gold);
+  stroke: var(--gold);
 }
 .pipe text {
   font-family: var(--serif);
@@ -282,7 +289,7 @@ body::after {
   font-style: italic;
   font-size: 88px;
   line-height: 0.8;
-  color: var(--acc);
+  color: var(--gold);
 }
 .spread-status {
   font-size: 11.5px;
@@ -476,14 +483,31 @@ body::after {
   font-size: 18px;
   line-height: 1.72;
 }
-/* the first letter of an English note, large and in the accent colour */
+/* the first letter of an English note: a classic drop cap, its top level with the capitals of
+   line 1 and its foot on the baseline of line 3, so line 4 returns to the margin.
+   Browsers with initial-letter (Chrome, Edge, Safari) size it to the lines themselves; the
+   float below is the same letter for the others (Firefox), sized to the same 3 lines. */
 html[lang='en'] .note article > .prose:last-of-type > p:first-child::first-letter {
   float: left;
-  padding: 0.06em 0.1em 0 0;
+  margin: 0.055em 0.08em 0 0; /* size and drop measured from Instrument Serif and Inter at line-height 1.72 */
   font-family: var(--serif);
-  font-size: 4.6em;
-  line-height: 0.8;
-  color: var(--acc);
+  font-size: 5.8em;
+  line-height: 0.82;
+  color: var(--gold);
+}
+/* a first paragraph of one or two lines still keeps the letter's 3 lines, so the next one starts below it */
+html[lang='en'] .note article > .prose:last-of-type > p:first-child {
+  min-height: 3lh;
+}
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  html[lang='en'] .note article > .prose:last-of-type > p:first-child::first-letter {
+    float: none;
+    margin: 0 0.12em 0 0;
+    font-size: inherit;
+    line-height: inherit;
+    -webkit-initial-letter: 3;
+    initial-letter: 3;
+  }
 }
 .prose h2 {
   font-family: var(--serif);
@@ -532,35 +556,6 @@ html[lang='en'] .note article > .prose:last-of-type > p:first-child::first-lette
 .prose pre {
   border-radius: 0;
 }
-.next-prev {
-  gap: 0;
-  border-top: 3px double var(--fg);
-  margin-top: 64px;
-}
-.next-prev a {
-  border-radius: 0;
-  background: none;
-  padding: 22px 0;
-}
-.next-prev a:hover {
-  background: none;
-  color: inherit;
-}
-.next-prev a.next {
-  padding-left: 22px;
-  border-left: 1px solid var(--line);
-}
-.next-prev b {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(22px, 2.4vw, 28px);
-  letter-spacing: 0;
-  transition: color 0.2s;
-}
-.next-prev a:hover b {
-  color: var(--acc);
-}
-
 /* The column beside a note: "On this page" */
 .side {
   display: grid;
@@ -583,6 +578,61 @@ html[lang='en'] .note article > .prose:last-of-type > p:first-child::first-lette
     max-height: none;
   }
 }
+/* The notes in the same topic: a left column on wide screens, under the title elsewhere */
+.series-side {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .note.has-series {
+    grid-template-columns: 210px minmax(0, 68ch) 220px;
+    gap: 48px;
+  }
+  .series-side {
+    display: block;
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    max-height: calc(100vh - 190px); /* fits below the header before it sticks, too */
+    overflow: auto;
+    padding: 18px 0 30px;
+    /* scrolls without a visible bar; soft fades at the top and bottom edges show there is more */
+    scrollbar-width: none;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 34px), transparent 100%);
+  }
+  .series-side::-webkit-scrollbar {
+    display: none;
+  }
+  .note.has-series .in-flow {
+    display: none;
+  }
+  .series-side .in-topic {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+  }
+  .series-side .in-topic ol {
+    gap: 2px;
+  }
+  .series-side .in-topic li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .series-side .in-topic li > * {
+    display: block;
+    padding: 5px 0;
+  }
+  .series-side .in-topic li::before {
+    padding-top: 7px;
+    font-size: 11px;
+  }
+  .series-side .in-topic [aria-current] {
+    box-shadow: inset 2px 0 0 var(--gold);
+    margin-left: -10px;
+    padding-left: 10px;
+  }
+}
+
 /* The card that shows when hovering a link to another note */
 .peek {
   position: absolute;
@@ -664,14 +714,6 @@ kbd {
     margin-left: 0;
     gap: 16px;
     flex-wrap: wrap;
-  }
-  .next-prev {
-    grid-template-columns: 1fr;
-  }
-  .next-prev a.next {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding-left: 0;
   }
 }
 
@@ -761,11 +803,102 @@ kbd {
   font-style: italic;
   font-size: 52px;
   line-height: 0.9;
-  color: var(--acc);
+  color: var(--gold);
 }
 .dark .s-pic:not(.s-plate) {
   background: #f3efe6;
 }
+/* ---------- Covers: a cloth colour per subject, a gold frame, the series name, the part number,
+   and the note's drawing (content/covers/, NoteCover.astro). Sizes are in cqh, measured on the
+   cover's frame (.s-pic.s-cover), so a cover looks the same at any size. ---------- */
+.cover {
+  --cloth: #3a3630;
+  --cover-ink: #f3ecdc; /* labels inside a drawing */
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--cloth);
+  color: var(--foil);
+  transition: transform 0.6s var(--ease);
+}
+.cover[data-subject='Economics'] { --cloth: #24304d; }  /* navy */
+.cover[data-subject='Markets'] { --cloth: #5b2930; }    /* claret */
+.cover[data-subject='Industry'] { --cloth: #3a3630; }   /* graphite */
+.cover[data-subject='AI'] { --cloth: #1d4a48; }         /* deep teal */
+.cover[data-subject='Statistics'] { --cloth: #463858; } /* aubergine */
+.cover[data-subject='Math'] { --cloth: #2c4630; }       /* bottle green */
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 4.5cqh;
+  border: max(1px, 0.35cqh) solid var(--foil);
+  pointer-events: none;
+}
+.cv-k {
+  position: absolute;
+  left: 11cqh;
+  top: 10cqh;
+  max-width: calc(100% - 46cqh);
+  font-size: max(8px, 4.4cqh);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-n {
+  position: absolute;
+  right: 11cqh;
+  top: 8cqh;
+  font-family: var(--serif);
+  font-size: 22cqh;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+/* the drawing: a 240 × 140 canvas, centred below the series name and number */
+.cv-art {
+  position: absolute;
+  left: 50%;
+  top: 37.3cqh;
+  width: 80cqh;
+  height: 46.7cqh;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+.cv-art text {
+  fill: var(--cover-ink);
+  stroke: none;
+  font-family: var(--sans);
+  letter-spacing: 0.02em;
+}
+.cv-art .serif { font-family: var(--serif); letter-spacing: 0; }
+.cv-art .gold { fill: currentColor; }
+.cv-art .dot { fill: currentColor; stroke: none; }
+.cv-art .ax { stroke-width: 1.4; opacity: 0.75; }
+.cv-art .dash { stroke-dasharray: 5 6; }
+.cv-art .dim { opacity: 0.7; }
+/* no drawing yet: the number, large, in the middle */
+.cover.bare .cv-n {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -42%);
+  font-size: 46cqh;
+}
+.s-pic.s-cover,
+.dark .s-pic.s-cover {
+  container-type: size; /* the cover's sizes (cqh) are measured on this frame */
+  background: none;
+  border-color: transparent;
+}
+.story a:hover .cover,
+.rel:hover .cover {
+  transform: scale(1.03);
+}
+
 /* the newest note leads, with a large picture */
 .story.top-story a {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -952,9 +1085,6 @@ html[data-nv='contents'] .contents {
 }
 .rel:hover .s-pic img {
   transform: scale(1.04);
-}
-.related + .next-prev {
-  margin-top: 40px;
 }
 @media (max-width: 860px) {
   .book {

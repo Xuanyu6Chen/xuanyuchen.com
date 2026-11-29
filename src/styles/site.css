@@ -864,39 +864,6 @@ html[data-nv='date'] .notes > .topics {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* Previous and next note in the same topic */
-.next-prev {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 56px;
-}
-.next-prev a {
-  display: grid;
-  gap: 6px;
-  padding: 18px 20px;
-  border-radius: 20px;
-  background: var(--card);
-  transition:
-    background-color 0.3s,
-    color 0.3s;
-}
-.next-prev a:hover {
-  background: var(--fg);
-  color: var(--bg);
-}
-.next-prev a:hover .meta {
-  color: inherit;
-  opacity: 0.7;
-}
-.next-prev .next {
-  text-align: right;
-}
-.next-prev b {
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
 /* "On this page": only on wide screens, and it follows you down the note */
 .toc {
   display: none;
@@ -1426,12 +1393,8 @@ html[data-nv-anim='back']::view-transition-new(notes) {
   }
 }
 @media (max-width: 640px) {
-  .tiles,
-  .next-prev {
+  .tiles {
     grid-template-columns: 1fr;
-  }
-  .next-prev .next {
-    text-align: left;
   }
   .tab {
     padding: 6px 12px;

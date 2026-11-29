@@ -1,9 +1,11 @@
 ---
 // One note as a page, in English or in its Chinese version. Both addresses draw this.
+import NoteCover from './NoteCover.astro';
+import SeriesList from './SeriesList.astro';
 import { render } from 'astro:content';
 import Page from '../layouts/Page.astro';
 import { linkGraph, shortTitle } from '../lib/links';
-import { opening, firstPicture } from '../lib/preview';
+import { opening } from '../lib/preview';
 import {
   getNotes,
   getTranslations,
@@ -52,6 +54,15 @@ const previews = Object.fromEntries(
   out.map((n) => [noteUrl(n), { title: shortTitle(n.data.title), topic: topicOf(n)?.title ?? '', text: plainText(n.data.description) }]),
 );
 
+// The notes in this topic, for the series list (left column on wide screens, under the title elsewhere)
+const seriesItems = siblings.map((n) => ({
+  href: urlOf(n),
+  title: titleOf(n),
+  short: shortTitle(titleOf(n)),
+  current: n.id === note.id,
+}));
+const hasSeries = siblings.length > 1 && !!topic;
+
 // Related notes, shown at the end: the notes this one links to, then the notes that link to it,
 // then its neighbours in the same topic, three at most
 const related: { note: Note; why: string }[] = [];
@@ -61,7 +72,7 @@ const add = (n: Note | undefined, why: string) => {
 out.forEach((n) => add(n, 'Linked in this note'));
 back.forEach((n) => add(n, 'Links to this note'));
 [after, before, ...siblings].forEach((n) => add(n, `More in ${topic?.title ?? 'this topic'}`));
-const card = (n: Note) => ({ text: opening(n.body) || plainText(n.data.description), picture: firstPicture(n.body) });
+const card = (n: Note) => ({ text: opening(n.body) || plainText(n.data.description) });
 
 const contents = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)} min read`].filter(Boolean);
@@ -72,7 +83,14 @@ const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)
     <span aria-hidden="true">&larr;</span> Back to notes
   </a>
 
-  <div class="note">
+  <div class:list={['note', { 'has-series': hasSeries }]}>
+    {
+      hasSeries && (
+        <aside class="series-side">
+          <SeriesList topic={topic!.title} place={place} items={seriesItems} short />
+        </aside>
+      )
+    }
     <article>
       <header class="note-head">
         <div class="note-top">
@@ -94,24 +112,7 @@ const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)
         </div>
       )}
 
-      {siblings.length > 1 && topic && (
-        <nav class="in-topic" aria-label={`Notes in ${topic.title}`}>
-          <p class="meta">
-            {topic.title} · part {place + 1} of {siblings.length}
-          </p>
-          <ol>
-            {siblings.map((n) => (
-              <li>
-                {n.id === note.id ? (
-                  <span aria-current="page">{titleOf(n)}</span>
-                ) : (
-                  <a href={urlOf(n)}>{titleOf(n)}</a>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
+      {hasSeries && <SeriesList topic={topic!.title} place={place} items={seriesItems} class="in-flow" />}
 
       <div class="prose">
         <Content />
@@ -125,14 +126,7 @@ const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)
               const c = card(n);
               return (
                 <a class="rel" href={urlOf(n)}>
-                  {c.picture ? (
-                    <span class="s-pic"><img src={c.picture.src} alt={c.picture.alt} loading="lazy" decoding="async" /></span>
-                  ) : (
-                    <span class="s-pic s-plate" aria-hidden="true">
-                      <small>{topicOf(n)?.title ?? 'Note'}</small>
-                      <b>{n.data.series ? `No. ${n.data.series.order}` : ''}</b>
-                    </span>
-                  )}
+                  <span class="s-pic s-cover"><NoteCover note={n} /></span>
                   <span class="rel-why">{why}</span>
                   <b class="rel-t">{shortTitle(titleOf(n))}</b>
                   <span class="rel-o">{c.text}</span>
@@ -141,25 +135,6 @@ const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)
             })}
           </div>
         </section>
-      )}
-
-      {(before || after) && (
-        <nav class="next-prev" aria-label="More in this topic">
-          {before ? (
-            <a href={urlOf(before)}>
-              <span class="meta">&larr; Previous</span>
-              <b>{titleOf(before)}</b>
-            </a>
-          ) : (
-            <span />
-          )}
-          {after && (
-            <a class="next" href={urlOf(after)}>
-              <span class="meta">Next &rarr;</span>
-              <b>{titleOf(after)}</b>
-            </a>
-          )}
-        </nav>
       )}
     </article>
 

@@ -447,6 +447,18 @@ function linkPreviews() {
 }
 document.addEventListener('astro:before-swap', () => peek?.classList.remove('on'));
 
+/* Note pages, wide screens: the series list in the left column scrolls to the current note */
+function showCurrentInSeries() {
+  const column = document.querySelector<HTMLElement>('.series-side');
+  const current = column?.querySelector<HTMLElement>('[aria-current]');
+  if (!column || !current || column.scrollHeight <= column.clientHeight) return;
+  column.scrollTop = current.offsetTop - column.clientHeight / 2; // offsetTop is measured inside the column
+}
+// a column that was hidden (narrow window) and then shown has not been scrolled yet
+window.addEventListener('resize', () => {
+  if (document.querySelector('.series-side')?.scrollTop === 0) showCurrentInSeries();
+});
+
 // Runs on the first load and after every page change
 document.addEventListener('astro:page-load', () => {
   drawDiagrams();
@@ -455,4 +467,5 @@ document.addEventListener('astro:page-load', () => {
   onScroll();
   showArrangement();
   linkPreviews();
+  showCurrentInSeries();
 });
