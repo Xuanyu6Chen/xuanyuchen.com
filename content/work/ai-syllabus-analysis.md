@@ -1,8 +1,6 @@
 ---
 title: AI Syllabus Analysis
 description: Pipeline to collect and analyze AI-related syllabi across universities using scraping + LLM-assisted extraction.
-link: https://xuanyuchen.com
-github: https://github.com/Xuanyu6Chen
 tags: [python, web-scraping, llm, data-analysis]
 types: [research]
 order: 2
