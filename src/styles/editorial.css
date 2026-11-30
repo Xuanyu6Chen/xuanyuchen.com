@@ -198,6 +198,13 @@ body::after {
 .foot a:hover {
   color: var(--acc);
 }
+/* dark mode: --fg turns cream, so the band would flip to light; keep it a band darker than the page */
+.dark .foot {
+  background: #0b0a08;
+  box-shadow: 0 0 0 100vmax #0b0a08;
+  color: color-mix(in srgb, var(--fg) 62%, transparent);
+  border-top: 1px solid var(--line);
+}
 
 /* ---------- Work ---------- */
 .tiles {
