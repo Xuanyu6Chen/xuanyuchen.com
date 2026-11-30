@@ -36,8 +36,3 @@ CLIP-H grounds each hypothesis in the data before an LLM writes it, then keeps o
 ## My part
 
 I was a co-first author, working with collaborators at Purdue. I led three of the five tasks: 30-day readmission, a hospital stay over 3 days, and an ICU stay over 4 days. I also prepared the public code.
-
-## Poster
-
-![The CLIP-H poster](/images/clip-h/poster.png)
-*Poster, GenAI for Health Workshop @ NeurIPS 2026*
