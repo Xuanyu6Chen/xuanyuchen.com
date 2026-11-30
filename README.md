@@ -26,6 +26,7 @@ content/
     zh/                the Chinese version of a note, under the same file name
   work/                one Markdown file per piece of work
   covers/              one drawing per note for its cover, under the note's file name (.svg)
+    work/              the drawing for a piece of work whose tile is 'symbol', under its slug
 public/                served as is: images, icon, link-preview picture, robots.txt
 src/
   content.config.ts    what a note and a work entry must contain
@@ -142,8 +143,12 @@ its main idea.
 | graph axes: origin `(44, 122)`, x to 216, y up to 12 | graphs sit the same way on every cover |
 | subscripts and superscripts: a `<tspan>` with `dy` and a smaller `font-size`, not ₀ ₁ ᵀ | the serif has no such glyphs and would fall back to another font |
 
+A piece of work can show a drawing too: `tile: 'symbol'` in `site.config.ts`, and the drawing in
+`content/covers/work/<slug>.svg`, drawn by the same rules. It sits on the paper of the steps tile,
+lines in ink and `class="gold"` in gold, with no frame or label.
+
 The build stops on a file that is not one `<svg>` with a viewBox, and warns about a file whose
-name matches no note or that uses a fixed colour. Scripts inside a file are removed.
+name matches no note or listed work, or that uses a fixed colour. Scripts inside a file are removed.
 
 ### A Chinese version
 

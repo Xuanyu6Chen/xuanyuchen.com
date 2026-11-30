@@ -3,7 +3,7 @@
 // By date: newest first, each note as an article with its date, opening sentences and first picture (the default).
 // Contents: each topic as a book's table of contents, under its parts.
 import Page from '../../layouts/Page.astro';
-import { topics, type Topic } from '../../../site.config';
+import { topics, work, type Topic } from '../../../site.config';
 import { getNotes, notesIn, noteUrl, longDate, topicOf, type Note } from '../../lib/content';
 import { getCollection } from 'astro:content';
 import { checkCovers } from '../../lib/covers';
@@ -11,7 +11,7 @@ import { shortTitle } from '../../lib/links';
 import NoteStory from '../../components/NoteStory.astro';
 
 const notes = await getNotes();
-checkCovers((await getCollection('notes')).map((n) => n.id)); // a cover file with no note gets a warning
+checkCovers([...(await getCollection('notes')).map((n) => n.id), ...work.map((w) => `work/${w.slug}`)]); // a cover file with no note gets a warning
 
 // Each topic with its notes
 const cards: (Topic & { notes: Note[] })[] = topics.map((topic) => ({

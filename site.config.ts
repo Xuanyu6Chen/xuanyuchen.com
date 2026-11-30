@@ -3,7 +3,8 @@
 /** A piece of work on the Work page. */
 export interface WorkItem {
   slug: string; // file name in content/work, without .md
-  tile: 'text' | 'steps'; // text: a line of type on a dark card · steps: a row of labelled steps
+  tile: 'text' | 'steps' | 'symbol'; // text: a line of type on a dark card · steps: a row of labelled steps ·
+  // symbol: one drawing on paper, from content/covers/work/<slug>.svg
   kicker?: string; // small line at the top of a text tile
   headline?: string; // large line of a text tile (defaults to the entry's description)
   steps?: string[]; // labels of a steps tile, in order
@@ -61,9 +62,8 @@ export const work: WorkItem[] = [
   },
   {
     slug: 'ai-syllabus-analysis',
-    tile: 'steps',
-    steps: ['Collect', 'Convert', 'Extract', 'Dataset', 'Fine-tune', 'Analyze'],
-    current: 'Fine-tune',
+    tile: 'symbol',
+    status: 'In progress · Fine-tune',
     featured: true,
   },
 ];
