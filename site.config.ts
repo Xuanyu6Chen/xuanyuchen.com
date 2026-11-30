@@ -63,7 +63,7 @@ export const work: WorkItem[] = [
   {
     slug: 'ai-syllabus-analysis',
     tile: 'symbol',
-    status: 'In progress · Fine-tune',
+    status: 'In progress',
     featured: true,
   },
 ];
