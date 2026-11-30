@@ -232,6 +232,10 @@ body::after {
 }
 /* a symbol tile: one drawing on the same paper as the steps tile, lines in ink, gold where the file says gold */
 .art-sym .sym {
+  /* centred in the box whatever its shape (the project page's wide header clipped it in the grid) */
+  position: absolute;
+  inset: 0;
+  margin: auto;
   width: 100%;
   height: 62%;
   overflow: visible;

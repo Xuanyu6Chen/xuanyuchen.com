@@ -60,12 +60,16 @@ function reveal() {
   }
   observer = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
+      // the ones that come onto the screen together rise one after another, top first;
+      // the delay counts only within that group and stops at 3 steps, so a row far down
+      // a long list never waits for the rows above it
+      const arriving = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      arriving.forEach((entry, i) => {
         const el = entry.target as HTMLElement;
         observer?.unobserve(el);
-        // neighbours rise one after another, in the order they sit in the page
-        const order = el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : 0;
+        const order = Math.min(i, 3);
         el.classList.add('in');
         el.animate(
           [
@@ -74,13 +78,26 @@ function reveal() {
           ],
           { duration: 900, delay: order * 90, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' }
         );
-      }
+      });
     },
     // rises as soon as its top is a little way onto the screen, however tall it is
     // (a share of its height left long pages blank until scrolled well into them)
     { threshold: 0, rootMargin: '0px 0px -8% 0px' }
   );
   items.forEach((el) => observer?.observe(el));
+}
+
+// a fast scroll can carry a row past the screen between two checks, and the observer
+// never sees it: anything already gone past the top of the screen is shown at once
+// (rows still on the screen are left to the observer, so they keep their rise)
+function catchUp() {
+  document.querySelectorAll<HTMLElement>('[data-rv]:not(.in)').forEach((el) => {
+    const box = el.getBoundingClientRect();
+    if (box.height && box.bottom < 0) {
+      observer?.unobserve(el);
+      el.classList.add('in');
+    }
+  });
 }
 
 /* 3. While scrolling: the thin bar at the top fills, and on a note the "On this page" list
@@ -106,6 +123,8 @@ function onScroll() {
     ? sections.at(-1)
     : sections.filter(({ heading }) => heading.getBoundingClientRect().top <= 120).pop();
   for (const section of sections) section.link.classList.toggle('on', section === current);
+
+  catchUp();
 }
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
