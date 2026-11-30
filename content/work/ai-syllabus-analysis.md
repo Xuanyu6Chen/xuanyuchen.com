@@ -1,24 +1,13 @@
 ---
 title: AI Syllabus Analysis
-description: Pipeline to collect and analyze AI-related syllabi across universities using scraping + LLM-assisted extraction.
+description: A research project comparing the AI policies in course syllabi across universities and departments.
 tags: [python, web-scraping, llm, data-analysis]
 types: [research]
 order: 2
 ---
 
-### What it is
+## What it is
 
-A research project to compare AI-related course syllabi across institutions and departments, focusing on topic coverage, learning objectives, and policy language.
+Many universities leave AI rules up to each instructor. That can mean thousands of different policies at one school. The policy for the same course can even change from one professor to another. Many are also unclear.
 
-### Pipeline
-
-- **Collection (Web scraping):** Crawl public university pages and collect syllabus PDFs + metadata.
-- **Conversion (PDF → text):** Convert PDFs to normalized text.
-- **Extraction (LLM-assisted):** Extract and normalize AI-related course policy into a structured schema.
-- **Dataset build (JSONL):** Build one JSONL record per syllabus.
-- **Fine-tuning (IN PROGRESS):** LoRA fine-tune an instruction-following model on a labeled subset of syllabi to improve policy extraction consistency.
-- **Analysis:** Compare policy patterns across schools and departments.
-
-### Status
-
-Finished R1 institutions scraping. Now LoRA fine-tuning the model.
+This project asks what those policies actually say. Does a course allow AI, discourage it or ban it? If it allows AI, for what: giving students the answers, or helping students do their own work? And how do the answers differ across colleges and fields?
