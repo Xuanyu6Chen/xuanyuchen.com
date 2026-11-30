@@ -33,6 +33,7 @@ const work = defineCollection({
     title: z.string(),
     description: z.string(),
     link: z.string().url().optional(),
+    paper: z.string().url().optional(), // shown as "Paper" beside the GitHub link
     github: z.string().url().optional(),
     types: z.array(z.string()).default([]),
   }),

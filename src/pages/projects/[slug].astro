@@ -39,8 +39,13 @@ const website =
   <div class="d-body" data-rv>
     <p class="lead">{entry.data.description}</p>
     {
-      (website || entry.data.github) && (
+      (website || entry.data.paper || entry.data.github) && (
         <p class="d-links">
+          {entry.data.paper && (
+            <a href={entry.data.paper} target="_blank" rel="noopener noreferrer">
+              Paper &nearr;
+            </a>
+          )}
           {website && (
             <a href={website} target="_blank" rel="noopener noreferrer">
               Website &nearr;

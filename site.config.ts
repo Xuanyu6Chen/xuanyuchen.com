@@ -57,7 +57,7 @@ export const work: WorkItem[] = [
     slug: 'clip-h',
     tile: 'text',
     kicker: 'Paper · GenAI4Health @ NeurIPS 2026',
-    headline: 'Are LLM-Generated Hypotheses Trustworthy?',
+    headline: 'Toward Trustworthy Hypotheses',
     featured: true,
   },
   {

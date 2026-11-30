@@ -167,6 +167,7 @@ The note then shows an `EN | 中文` switch beside its date, and the Chinese tex
    title: Name of the work
    description: One sentence. Shown on its page and in search.
    types: [research]                # the small label next to its name
+   paper: https://...               # optional, shown as "Paper"
    github: https://github.com/...   # optional
    link: https://...                # optional
    ---
