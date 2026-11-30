@@ -186,24 +186,17 @@ body::after {
 .foot {
   margin-top: clamp(80px, 10vw, 130px);
   padding: 44px 0 40px;
+  /* the page's own colour in both modes (his call), set off by an ink rule like the masthead's */
   border: 0;
-  background: var(--fg);
-  color: color-mix(in srgb, var(--bg) 70%, transparent);
-  box-shadow: 0 0 0 100vmax var(--fg);
-  clip-path: inset(0 -100vmax);
+  border-top: 1px solid var(--fg);
+  background: none;
+  color: var(--muted);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
 }
 .foot a:hover {
   color: var(--acc);
-}
-/* dark mode: --fg turns cream, so the band would flip to light; keep it a band darker than the page */
-.dark .foot {
-  background: #0b0a08;
-  box-shadow: 0 0 0 100vmax #0b0a08;
-  color: color-mix(in srgb, var(--fg) 62%, transparent);
-  border-top: 1px solid var(--line);
 }
 
 /* ---------- Work ---------- */
