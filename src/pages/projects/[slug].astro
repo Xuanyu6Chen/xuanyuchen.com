@@ -5,7 +5,8 @@ import { render } from 'astro:content';
 import Page from '../../layouts/Page.astro';
 import WorkPicture from '../../components/WorkPicture.astro';
 import { site } from '../../../site.config';
-import { getWork, kindOf, type Piece } from '../../lib/content';
+import { getNotes, getWork, kindOf, type Piece } from '../../lib/content';
+import NoteStory from '../../components/NoteStory.astro';
 
 // Only the pieces named in site.config.ts get a page. A file in content/work that is not
 // named there is not published at all.
@@ -19,6 +20,10 @@ type Props = Piece;
 const { item, entry } = Astro.props;
 const { Content } = await render(entry);
 const hasBody = (entry.body ?? '').trim().length > 0;
+
+// The note named by `article`, shown as a card under the text; a name that matches no note stops the build
+const article = entry.data.article ? (await getNotes()).find((n) => n.id === entry.data.article) : undefined;
+if (entry.data.article && !article) throw new Error(`content/work/${entry.id}.md: article "${entry.data.article}" matches no note`);
 
 // A "website" link that only points back at this site is not worth showing
 const website =
@@ -64,6 +69,16 @@ const website =
         <div class="prose">
           <Content />
         </div>
+      )
+    }
+    {
+      article && (
+        <section class="d-article">
+          <div class="prose"><h2>Results</h2></div>
+          <ol class="feed">
+            <NoteStory note={article} />
+          </ol>
+        </section>
       )
     }
   </div>

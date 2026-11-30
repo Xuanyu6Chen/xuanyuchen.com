@@ -15,7 +15,7 @@ const topic = topicOf(note);
 const text = opening(note.body) || plainText(note.data.description);
 ---
 
-<li class:list={['story', { 'top-story': lead }]} data-rv>
+<li class:list={['story', { 'top-story': lead, 'no-cover': !note.data.cover }]} data-rv>
   <a href={noteUrl(note)}>
     <time class="s-date" datetime={note.data.pubDate.toISOString()}>{longDate(note.data.pubDate)}</time>
     <span class="s-text">
@@ -27,8 +27,10 @@ const text = opening(note.body) || plainText(note.data.description);
       {text && <span class="s-open">{text}</span>}
       <span class="s-more">Read the note &rarr;</span>
     </span>
-    <span class="s-pic s-cover">
-      <NoteCover note={note} />
-    </span>
+    {note.data.cover && (
+      <span class="s-pic s-cover">
+        <NoteCover note={note} />
+      </span>
+    )}
   </a>
 </li>

@@ -96,12 +96,16 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
      order: 3         #   its place in that topic
    intro: An opening paragraph.   # optional: shown above the list of notes in its topic; *italics* and ==highlight== work
    draft: false       # true keeps it off the published site
+   cover: false       # optional: no cover anywhere, its rows are text only
    ---
    ```
 
 2. Pictures go in `public/images/<topic>/` and are written as
    `![What it shows](/images/<topic>/file.png)`. A line of italics directly under a picture
-   becomes its caption.
+   becomes its caption. Clicking a picture shows it large with its caption (`dialog.zoom` in
+   `src/scripts/site.ts`); right-click, drag and long-press are off on pictures. The site's own
+   figures carry "xuanyuchen.com" in the bottom-right corner, stamped into the file: stamp a new
+   figure of your own the same way before it goes up. Figures from other sources stay unstamped.
 3. A new topic is one line in `topics` in `site.config.ts`; its `subject` is shown above each
    of its notes' titles and sets their cover colour, and `about` is a line shown under the topic in
    Contents. `sections` (optional) splits the topic in Contents into parts, each starting at a
@@ -170,6 +174,7 @@ The note then shows an `EN | 中文` switch beside its date, and the Chinese tex
    paper: https://...               # optional, shown as "Paper"
    github: https://github.com/...   # optional
    link: https://...                # optional
+   article: <note file name>        # optional: that note as a card under "Results" on the page
    ---
    ```
 

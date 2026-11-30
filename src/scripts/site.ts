@@ -481,6 +481,50 @@ window.addEventListener('resize', () => {
 });
 
 // Runs on the first load and after every page change
+// ---------- A picture in a note or work page: click to see it large; a click or Esc closes ----------
+// Saving is made awkward, not impossible: no download button, and right-click, drag and
+// long-press are off on these pictures. The address on each figure is the real protection.
+const zoomable = (el: EventTarget | null) =>
+  el instanceof HTMLImageElement && el.closest('.prose') && !el.closest('a') ? el : null;
+const inZoom = (el: EventTarget | null) => el instanceof Element && !!el.closest('dialog.zoom');
+
+function zoomBox() {
+  let box = document.querySelector<HTMLDialogElement>('dialog.zoom');
+  if (!box) {
+    box = document.createElement('dialog');
+    box.className = 'zoom';
+    box.setAttribute('aria-label', 'Picture, enlarged');
+    box.innerHTML = '<button class="zoom-x" aria-label="Close">&times;</button><img alt="" draggable="false"><p></p>';
+    box.addEventListener('click', () => box!.close());
+    box.addEventListener('close', () => root.classList.remove('zoomed'));
+    document.body.append(box);
+  }
+  return box;
+}
+
+document.addEventListener('click', (event) => {
+  const img = zoomable(event.target);
+  if (!img) return;
+  const box = zoomBox();
+  const big = box.querySelector('img')!;
+  big.src = img.currentSrc || img.src;
+  big.alt = img.alt;
+  box.classList.toggle('tall', img.naturalHeight > img.naturalWidth * 1.3);
+  let next = img.nextElementSibling;
+  while (next?.tagName === 'BR') next = next.nextElementSibling;
+  box.querySelector('p')!.textContent = next?.tagName === 'EM' ? next.textContent : '';
+  root.classList.add('zoomed');
+  box.showModal();
+  box.scrollTop = 0;
+});
+document.addEventListener('contextmenu', (event) => {
+  if (zoomable(event.target) || inZoom(event.target)) event.preventDefault();
+});
+document.addEventListener('dragstart', (event) => {
+  if (zoomable(event.target) || inZoom(event.target)) event.preventDefault();
+});
+document.addEventListener('astro:before-swap', () => root.classList.remove('zoomed'));
+
 document.addEventListener('astro:page-load', () => {
   drawDiagrams();
   reveal();

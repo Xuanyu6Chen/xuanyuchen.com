@@ -126,7 +126,7 @@ const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)
               const c = card(n);
               return (
                 <a class="rel" href={urlOf(n)}>
-                  <span class="s-pic s-cover"><NoteCover note={n} /></span>
+                  {n.data.cover && <span class="s-pic s-cover"><NoteCover note={n} /></span>}
                   <span class="rel-why">{why}</span>
                   <b class="rel-t">{shortTitle(titleOf(n))}</b>
                   <span class="rel-o">{c.text}</span>

@@ -3,6 +3,7 @@ title: AI Syllabus Analysis
 description: A research project comparing the AI policies in course syllabi across universities and departments.
 tags: [python, web-scraping, llm, data-analysis]
 types: [research]
+article: ai-syllabi-1-purdue-course-ai-policies-fall-2026
 order: 2
 ---
 

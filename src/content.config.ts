@@ -13,6 +13,8 @@ const notes = defineCollection({
     // the topic this note belongs to, and its place in that topic
     series: z.object({ id: z.string(), order: z.number() }).optional(),
     draft: z.boolean().default(false),
+    // false: this note has no cover picture anywhere, its row is text only
+    cover: z.boolean().default(true),
   }),
 });
 
@@ -35,6 +37,7 @@ const work = defineCollection({
     link: z.string().url().optional(),
     paper: z.string().url().optional(), // shown as "Paper" beside the GitHub link
     github: z.string().url().optional(),
+    article: z.string().optional(), // a note's file name: shown as a card under the page's text
     types: z.array(z.string()).default([]),
   }),
 });

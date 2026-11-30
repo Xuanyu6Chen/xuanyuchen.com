@@ -964,6 +964,27 @@ kbd {
   }
 }
 
+/* a note without a cover (cover: false in its front matter): text only, even as the lead */
+.story.no-cover a,
+.story.no-cover.top-story a {
+  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-areas: 'date text';
+}
+.story.no-cover .s-date {
+  grid-area: date;
+  align-self: start;
+}
+.story.no-cover .s-text {
+  grid-area: text;
+}
+@media (max-width: 860px) {
+  .story.no-cover a,
+  .story.no-cover.top-story a {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'date' 'text';
+  }
+}
+
 /* ---------- Notes, Contents: each topic as a book's table of contents ---------- */
 .contents {
   display: none;
@@ -1166,4 +1187,82 @@ html[data-nv='contents'] .contents {
 #views.plain > .sec:first-child h2 {
   font-size: clamp(72px, 12vw, 160px);
   line-height: 0.9;
+}
+
+/* ---------- a picture enlarged (site.ts: click a picture in a note or work page) ---------- */
+.prose img {
+  cursor: zoom-in;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.prose a img {
+  cursor: pointer;
+}
+html.zoomed {
+  overflow: hidden;
+}
+dialog.zoom {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 5vh 3vw;
+  border: 0;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: zoom-out;
+}
+dialog.zoom[open] {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+}
+dialog.zoom.tall[open] {
+  place-content: start center;
+}
+dialog.zoom::backdrop {
+  background: transparent;
+}
+dialog.zoom img {
+  max-width: 94vw;
+  max-height: 82dvh;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--line);
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+dialog.zoom.tall img {
+  width: min(94vw, 1000px);
+  max-height: none;
+}
+dialog.zoom p {
+  margin: 0;
+  max-width: 70ch;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--muted);
+}
+dialog.zoom p:empty {
+  display: none;
+}
+.zoom-x {
+  position: fixed;
+  top: 12px;
+  right: 18px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
 }

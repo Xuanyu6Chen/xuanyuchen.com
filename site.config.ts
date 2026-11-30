@@ -87,6 +87,7 @@ export const topics: Topic[] = [
   { id: 'ai-industry', title: 'AI Industry', subject: 'Industry' },
   { id: 'oil-markets', title: 'Oil markets', subject: 'Markets' },
   { id: 'llm-fine-tuning', title: 'LLM fine-tuning', subject: 'AI' },
+  { id: 'ai-syllabi', title: 'AI in syllabi', subject: 'AI' },
   { id: 'probability', title: 'Probability', subject: 'Statistics' },
   { id: 'regression', title: 'Regression', subject: 'Statistics' },
   { id: 'linear-algebra', title: 'Linear algebra', subject: 'Math' },
