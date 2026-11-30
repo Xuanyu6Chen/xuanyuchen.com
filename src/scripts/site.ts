@@ -76,7 +76,9 @@ function reveal() {
         );
       }
     },
-    { threshold: 0.1 }
+    // rises as soon as its top is a little way onto the screen, however tall it is
+    // (a share of its height left long pages blank until scrolled well into them)
+    { threshold: 0, rootMargin: '0px 0px -8% 0px' }
   );
   items.forEach((el) => observer?.observe(el));
 }
