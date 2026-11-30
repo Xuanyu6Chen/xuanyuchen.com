@@ -104,8 +104,10 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
    `![What it shows](/images/<topic>/file.png)`. A line of italics directly under a picture
    becomes its caption. Clicking a picture shows it large with its caption (`dialog.zoom` in
    `src/scripts/site.ts`); right-click, drag and long-press are off on pictures. The site's own
-   figures carry "xuanyuchen.com" in the bottom-right corner, stamped into the file: stamp a new
-   figure of your own the same way before it goes up. Figures from other sources stay unstamped.
+   figures carry "xuanyuchen.com" in the bottom-right corner, stamped into the file (grey, about
+   1.2% of the picture's width, with a thin strip added below when the corner holds content) by a
+   stamp tool kept outside this repository. Stamp a new figure of your own before it goes up.
+   Figures from other sources stay unstamped.
 3. A new topic is one line in `topics` in `site.config.ts`; its `subject` is shown above each
    of its notes' titles and sets their cover colour, and `about` is a line shown under the topic in
    Contents. `sections` (optional) splits the topic in Contents into parts, each starting at a

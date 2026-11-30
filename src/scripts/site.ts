@@ -480,7 +480,6 @@ window.addEventListener('resize', () => {
   if (document.querySelector('.series-side')?.scrollTop === 0) showCurrentInSeries();
 });
 
-// Runs on the first load and after every page change
 // ---------- A picture in a note or work page: click to see it large; a click or Esc closes ----------
 // Saving is made awkward, not impossible: no download button, and right-click, drag and
 // long-press are off on these pictures. The address on each figure is the real protection.
@@ -525,6 +524,7 @@ document.addEventListener('dragstart', (event) => {
 });
 document.addEventListener('astro:before-swap', () => root.classList.remove('zoomed'));
 
+// Runs on the first load and after every page change
 document.addEventListener('astro:page-load', () => {
   drawDiagrams();
   reveal();
