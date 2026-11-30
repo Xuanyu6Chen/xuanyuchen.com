@@ -33,6 +33,7 @@ src/
   lib/content.ts       reads content/ and answers questions about it (address, topic, dates)
   lib/covers.ts        reads content/covers/ and checks each drawing
   lib/markdown.mjs     touch-ups applied to every note as it is built
+  lib/markdown.d.mts   their types, for the type check (npx tsc --noEmit); keep it in step
   layouts/Page.astro   the frame around every page: top bar, name, the page, footer
   components/          TopBar, Name, NoteView, NoteStory, NoteCover, SeriesList, WorkTiles, WorkSpreads, WorkPicture, Search, Forward
   pages/               one file per address (table below)
