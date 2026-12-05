@@ -18,10 +18,12 @@ interface Props {
   description?: string;
   name?: boolean; // show the large name above the page (Work and Notes)
   published?: Date; // set on notes: marks the page as an article for search engines
+  modified?: Date; // a note's last edit after publishing
   lang?: string; // the language the page is written in
+  editor?: boolean; // the editor's pages (src/editor/, dev server only): the top bar says "Editor | Xuanyu Chen"
 }
 
-const { title, description = site.description, name = false, published, lang = 'en' } = Astro.props;
+const { title, description = site.description, name = false, published, modified, lang = 'en', editor = false } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : site.name;
 const address = new URL(Astro.url.pathname, site.url).toString();
 const preview = new URL('/preview.png', site.url).toString();
@@ -32,6 +34,7 @@ const article = published && {
   '@type': 'Article',
   headline: title,
   datePublished: published.toISOString(),
+  ...(modified && { dateModified: modified.toISOString() }),
   author: { '@type': 'Person', name: site.name, url: site.url },
   mainEntityOfPage: address,
 };
@@ -87,7 +90,7 @@ const article = published && {
   <body>
     <div class="progress" aria-hidden="true"></div>
     <div class="wrap">
-      <TopBar />
+      <TopBar editor={editor} />
       {name && <Name />}
       <!-- Only this part changes between pages; the name above it stays where it is -->
       <main id="views" class:list={[{ plain: !name }]}>
@@ -106,7 +109,7 @@ const article = published && {
         </div>
       </footer>
     </div>
-    <Search />
+    {!editor && <Search />}
     <script>
       import '../scripts/site.ts';
     </script>

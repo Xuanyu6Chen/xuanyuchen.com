@@ -10,6 +10,8 @@ const notes = defineCollection({
     // optional opening paragraph, shown above the list of notes in its topic; may use *italics* and ==highlight==
     intro: z.string().optional(),
     pubDate: z.coerce.date(),
+    // the last edit after publishing: shown as "Updated <date>" beside the date
+    updatedDate: z.coerce.date().optional(),
     // the topic this note belongs to, and its place in that topic
     series: z.object({ id: z.string(), order: z.number() }).optional(),
     draft: z.boolean().default(false),

@@ -1,5 +1,5 @@
 // Everything the site does after it loads: which animation a page change gets, things rising in
-// as you scroll, the bar at the top, the two Notes switches, the light/dark button, search,
+// as you scroll, the bar at the top, the Notes switch and its topic folds, the light/dark button, search,
 // and drawing a note's diagrams.
 // Pages are swapped in place (see <ClientRouter /> in Page.astro), so this file runs once and
 // listens on the document instead of on elements that get replaced.
@@ -163,6 +163,48 @@ document.addEventListener('click', (event) => {
   transition.ready.catch(() => {}); // an interrupted animation is fine: the change still applies
   transition.finished.finally(() => delete root.dataset.nvAnim);
 });
+
+/* 5b. Notes, Contents: each topic's list is a fold (<details class="book-d">), closed at first. Its heading
+   opens it too, and the open ones are kept for the visit (back from a note finds them still open). */
+const OPEN = 'notes-open';
+const openBooks = (): string[] => {
+  try {
+    return JSON.parse(sessionStorage.getItem(OPEN) ?? '[]');
+  } catch {
+    return [];
+  }
+};
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element)) return;
+  const head = event.target.closest('.contents .book-h');
+  const fold = head?.parentElement?.querySelector<HTMLDetailsElement>(':scope > .book-d');
+  if (fold) fold.open = !fold.open;
+});
+document.addEventListener(
+  'toggle',
+  (event) => {
+    const fold = event.target;
+    if (!(fold instanceof HTMLDetailsElement) || !fold.matches('.contents .book-d')) return;
+    const id = fold.closest<HTMLElement>('[data-book]')?.dataset.book;
+    if (!id) return;
+    const open = new Set(openBooks());
+    if (fold.open) open.add(id);
+    else open.delete(id);
+    try {
+      sessionStorage.setItem(OPEN, JSON.stringify([...open]));
+    } catch {
+      /* storage can be blocked; the folds then close on the next visit */
+    }
+  },
+  true, // toggle does not bubble
+);
+const restoreBooks = () => {
+  const open = new Set(openBooks());
+  document.querySelectorAll<HTMLElement>('.contents [data-book]').forEach((book) => {
+    const fold = book.querySelector<HTMLDetailsElement>(':scope > .book-d');
+    if (fold && open.has(book.dataset.book!)) fold.open = true;
+  });
+};
 
 /* 6. Light / dark. The choice is saved; Page.astro reads it back before each page paints. */
 document.addEventListener('click', (event) => {
@@ -531,6 +573,7 @@ document.addEventListener('astro:page-load', () => {
   findSections();
   onScroll();
   showArrangement();
+  restoreBooks();
   linkPreviews();
   showCurrentInSeries();
 });

@@ -92,6 +92,7 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
    title: 'Oil Markets (3): Refining'
    description: One sentence. Shown under the title (*italics* and ==highlight== work there), and as plain text in search and the feed.
    pubDate: 2026-11-02
+   updatedDate: 2026-12-05   # optional: the last edit after publishing, shown as "Updated <date>"
    series:            # optional: the topic this note belongs to
      id: oil-markets  #   a topic id from site.config.ts
      order: 3         #   its place in that topic
@@ -113,7 +114,9 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
    of its notes' titles and sets their cover colour, and `about` is a line shown under the topic in
    Contents. `sections` (optional) splits the topic in Contents into parts, each starting at a
    note's `order`; notes before the first section stay loose. A note whose topic is not listed
-   there shows under "Other notes".
+   there shows under "Other notes". In Contents each topic's list is folded away under one line
+   (its count, latest date and +), opened by that line or the topic's heading. The open ones stay
+   open for the visit (`5b` in `src/scripts/site.ts`, `.book-d` in `editorial.css`).
 
 4. Beyond standard Markdown, a note may use what Obsidian writes (`src/lib/markdown.mjs`):
 

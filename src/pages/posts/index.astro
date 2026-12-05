@@ -25,7 +25,8 @@ if (loose.length > 0) cards.push({ id: 'other', title: 'Other notes', notes: loo
 // By date (getNotes already returns them newest first): each note as an article row (NoteStory.astro)
 const years = [...new Set(notes.map((note) => note.data.pubDate.getUTCFullYear()))];
 
-// Contents: each topic with notes, its notes under the parts set in site.config.ts (`sections`)
+// Contents: each topic with notes, its notes under the parts set in site.config.ts (`sections`).
+// Each topic's list folds away under a line with its count and latest date (opened by that line or the heading).
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const books = cards
   .filter((card) => card.notes.length > 0)
@@ -37,7 +38,8 @@ const books = cards
       if (part) rows.push({ part: part.title, n: n++ });
       rows.push({ note });
     }
-    return { card, rows };
+    const latest = new Date(Math.max(...card.notes.map((note) => note.data.pubDate.getTime())));
+    return { card, rows, latest };
   });
 
 ---
@@ -55,32 +57,40 @@ const books = cards
   <div class="notes">
     <div class="contents">
       {
-        books.map(({ card, rows }) => (
-          <section class="book" data-rv>
+        books.map(({ card, rows, latest }) => (
+          <section class="book" data-rv data-book={card.id}>
             <header class="book-h">
               <p class="book-k">{card.subject}</p>
               <h3>{card.title}</h3>
               {card.about && <p class="book-a">{card.about}</p>}
             </header>
-            <ol class="book-l">
-              {rows.map((row) =>
-                'part' in row ? (
-                  <li class="book-part">
-                    <span>Part {roman[row.n] ?? row.n + 1}</span>
-                    {row.part}
-                  </li>
-                ) : (
-                  <li>
-                    <a href={noteUrl(row.note)}>
-                      <span class="book-n">{row.note.data.series?.order ?? ''}</span>
-                      <span class="book-t">{shortTitle(row.note.data.title)}</span>
-                      <span class="book-dots" aria-hidden="true" />
-                      <time datetime={row.note.data.pubDate.toISOString()}>{longDate(row.note.data.pubDate)}</time>
-                    </a>
-                  </li>
-                ),
-              )}
-            </ol>
+            <details class="book-d">
+              <summary class="book-s">
+                <span>{card.notes.length} {card.notes.length === 1 ? 'note' : 'notes'}</span>
+                <span class="book-dots" aria-hidden="true" />
+                <time datetime={latest.toISOString()}>Latest {longDate(latest)}</time>
+                <span class="book-x" aria-hidden="true" />
+              </summary>
+              <ol class="book-l">
+                {rows.map((row) =>
+                  'part' in row ? (
+                    <li class="book-part">
+                      <span>Part {roman[row.n] ?? row.n + 1}</span>
+                      {row.part}
+                    </li>
+                  ) : (
+                    <li>
+                      <a href={noteUrl(row.note)}>
+                        <span class="book-n">{row.note.data.series?.order ?? ''}</span>
+                        <span class="book-t">{shortTitle(row.note.data.title)}</span>
+                        <span class="book-dots" aria-hidden="true" />
+                        <time datetime={row.note.data.pubDate.toISOString()}>{longDate(row.note.data.pubDate)}</time>
+                      </a>
+                    </li>
+                  ),
+                )}
+              </ol>
+            </details>
           </section>
         ))
       }

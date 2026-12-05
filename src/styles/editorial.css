@@ -1073,6 +1073,49 @@ html[data-nv='contents'] .contents {
 .book-l a:hover .book-t {
   color: var(--acc);
 }
+/* each topic's notes fold away under one line: count, latest date, + / −. The heading opens it too (site.ts) */
+.book-s {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.book-s::-webkit-details-marker {
+  display: none;
+}
+.book-s time {
+  white-space: nowrap;
+}
+.book-x {
+  margin-left: auto;
+  min-width: 1ch;
+  font: 400 22px/0.5 var(--sans);
+  color: var(--acc);
+  text-align: center;
+}
+.book-x::before {
+  content: '+';
+}
+.book-d[open] .book-x::before {
+  content: '\2212';
+}
+.book-d[open] > .book-s {
+  margin-bottom: 14px;
+}
+.book-s:hover,
+.book:has(.book-h:hover) .book-s {
+  color: var(--acc);
+}
+.contents .book-h {
+  cursor: pointer;
+}
 
 /* ---------- A note: related notes at the end ---------- */
 .related {
@@ -1136,6 +1179,7 @@ html[data-nv='contents'] .contents {
     gap: 18px;
   }
   .book-l time,
+  .book-s time,
   .book-dots {
     display: none;
   }

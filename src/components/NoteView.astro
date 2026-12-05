@@ -75,10 +75,11 @@ back.forEach((n) => add(n, 'Links to this note'));
 const card = (n: Note) => ({ text: opening(n.body) || plainText(n.data.description) });
 
 const contents = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const meta = [longDate(note.data.pubDate), topic?.title, `${minutesToRead(shown)} min read`].filter(Boolean);
+const updated = note.data.updatedDate && note.data.updatedDate > note.data.pubDate ? `Updated ${longDate(note.data.updatedDate)}` : '';
+const meta = [longDate(note.data.pubDate), updated, topic?.title, `${minutesToRead(shown)} min read`].filter(Boolean);
 ---
 
-<Page title={shown.data.title} description={plainText(shown.data.description)} published={note.data.pubDate} lang={lang}>
+<Page title={shown.data.title} description={plainText(shown.data.description)} published={note.data.pubDate} modified={note.data.updatedDate} lang={lang}>
   <a class="back" href="/posts/">
     <span aria-hidden="true">&larr;</span> Back to notes
   </a>

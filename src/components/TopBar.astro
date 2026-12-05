@@ -1,15 +1,24 @@
 ---
 // The bar at the top: the name (the home page), the Work | Notes switch, search, and the light/dark button.
+// In the editor (src/editor/, dev server only) the name reads "Editor | Xuanyu Chen", and nothing leads out of it:
+// Notes is the editor's, and Work and search are left out.
 import { site } from '../../site.config';
 
-const tabs = [
-  { id: 'work', name: 'Work', href: '/work/' },
-  { id: 'notes', name: 'Notes', href: '/posts/' },
-];
+interface Props {
+  editor?: boolean;
+}
+const { editor = false } = Astro.props;
+
+const tabs = editor
+  ? [{ id: 'notes', name: 'Notes', href: '/edit/' }]
+  : [
+      { id: 'work', name: 'Work', href: '/work/' },
+      { id: 'notes', name: 'Notes', href: '/posts/' },
+    ];
 
 // A piece of work belongs to Work; a note belongs to Notes
 const path = Astro.url.pathname;
-const active = path.startsWith('/posts')
+const active = editor || path.startsWith('/posts')
   ? 'notes'
   : path.startsWith('/work') || path.startsWith('/projects')
     ? 'work'
@@ -17,7 +26,7 @@ const active = path.startsWith('/posts')
 ---
 
 <header class="topbar">
-  <a class="brand" href="/">{site.name}</a>
+  <a class="brand" href={editor ? '/edit/' : '/'}>{editor ? `Editor | ${site.name}` : site.name}</a>
   <div class="topbar-r">
     <nav class="tabs" aria-label="Main">
       {
@@ -37,12 +46,16 @@ const active = path.startsWith('/posts')
       }
     </nav>
 
-    <button class="icon-btn" type="button" data-open-search aria-label="Search">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <circle cx="10.5" cy="10.5" r="6.5"></circle>
-        <line x1="15.5" y1="15.5" x2="20.5" y2="20.5"></line>
-      </svg>
-    </button>
+    {
+      !editor && (
+        <button class="icon-btn" type="button" data-open-search aria-label="Search">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <line x1="15.5" y1="15.5" x2="20.5" y2="20.5" />
+          </svg>
+        </button>
+      )
+    }
 
     <button class="icon-btn" type="button" data-toggle-theme aria-label="Switch between light and dark">
       <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
