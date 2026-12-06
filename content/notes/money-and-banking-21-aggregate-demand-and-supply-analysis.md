@@ -14,7 +14,8 @@ We have seen the aggregate demand curve in [The Monetary Policy and Aggregate De
 ## Aggregate Demand 
 The first building block of aggregate supply and demand analysis is the *aggregate demand curve*, which describes the relationship **between the quantity of aggregate output demanded and the inflation rate** when all other variables are held constant. 
 
-![AD - the AD curve en](/images/money-and-banking/ad-the-ad-curve-en.png)
+![Aggregate demand curve](/images/money-and-banking/ad-the-ad-curve-en.png)
+*Aggregate demand curve*
  
 As we have discussed in [The Monetary Policy and Aggregate Demand Curves](/posts/money-and-banking-20-the-monetary-policy-and-aggregate-demand-curves/), aggregate demand depends on **consumption expenditure**, **planned investment spending**, **government purchases**, and **net exports**. 
 
@@ -40,7 +41,8 @@ The amount of output that can be produced in the economy in the long run is dete
 
 At full employment, the unemployment rate is not zero, but at a level above zero, which we call the natural rate of unemployment. 
 
-![AS - the LRAS curve en](/images/money-and-banking/as-the-lras-curve-en.png)
+![Long-run aggregate supply curve](/images/money-and-banking/as-the-lras-curve-en.png)
+*Long-run aggregate supply curve*
 
 ### Short-Run Aggregate Supply Curve 
 Three factors drive inflation: (1) **expectations of inflation**, (2) the **output gap**, and (3) **price (supply) shocks**. 
@@ -58,7 +60,8 @@ $$\pi = \pi^e + \gamma\,(Y - Y^P) + \rho$$
 
 The AS curve **slopes upward** because wages and prices are **sticky** in the short run, and it crosses LRAS at $\pi = \pi^e$ when $\rho = 0$. 
 
-![AS - the SRAS curve en](/images/money-and-banking/as-the-sras-curve-en.png)
+![Short-run aggregate supply curve](/images/money-and-banking/as-the-sras-curve-en.png)
+*Short-run aggregate supply curve*
 
 ## Shifts in Aggregate Supply Curves 
 
@@ -67,7 +70,8 @@ When any of the three factors (total amount of capital, total amount of labor su
 
 Another source of shifts is changes in the natural rate of unemployment. If the natural rate of unemployment declines, **labor is being more heavily utilized, and so potential output will increase**. 
 
-![AS - shift in the LRAS curve en](/images/money-and-banking/as-shift-in-the-lras-curve-en.png)
+![Shift in the long-run aggregate supply curve](/images/money-and-banking/as-shift-in-the-lras-curve-en.png)
+*Shift in the long-run aggregate supply curve*
 
 ### Shifts in the Short-Run Aggregate Supply Curve 
 
@@ -77,7 +81,8 @@ Another source of shifts is changes in the natural rate of unemployment. If the 
 | Price shock           | Up       | Price shocks drive up prices -> higher inflation                                                    |
 | Persistent output gap | Up       | Higher output gap -> higher inflation                                                               |
 
-![AS - shift in the SRAS curve en](/images/money-and-banking/as-shift-in-the-sras-curve-en.png)
+![Shift in the short-run aggregate supply curve](/images/money-and-banking/as-shift-in-the-sras-curve-en.png)
+*Shift in the short-run aggregate supply curve*
 
 ## Equilibrium in Aggregate Demand and Supply Analysis 
 Now, we can put the aggregate demand and aggregate supply curves together to describe **general equilibrium** in the economy. 
@@ -85,7 +90,8 @@ Now, we can put the aggregate demand and aggregate supply curves together to des
 ### Short-Run Equilibrium 
 In the short run, the quantity of aggregate output demanded equals the short-run quantity of output supplied. 
 
-![AD-AS - short-run equilibrium en](/images/money-and-banking/ad-as-short-run-equilibrium-en.png)
+![Short-run equilibrium](/images/money-and-banking/ad-as-short-run-equilibrium-en.png)
+*Short-run equilibrium*
 
 ### Long-Run Equilibrium 
 The short-run equilibrium does not have to sit at potential output. When it doesn't, the AS curve keeps shifting until it does: 
@@ -95,7 +101,8 @@ The short-run equilibrium does not have to sit at potential output. When it does
 
 The shifting stops only when AD, AS and LRAS cross at one point, where $Y = Y^P$ and $\pi = \pi^e$. This is the **self-correcting mechanism**: output returns to potential on its own, and how fast depends on how flexible wages and prices are. 
 
-![AD-AS - long-run equilibrium en](/images/money-and-banking/ad-as-long-run-equilibrium-en.png)
+![Long-run equilibrium](/images/money-and-banking/ad-as-long-run-equilibrium-en.png)
+*Long-run equilibrium*
 
 ## Change in Equilibrium
 

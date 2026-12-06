@@ -122,9 +122,19 @@ function onScroll() {
   const current = atBottom
     ? sections.at(-1)
     : sections.filter(({ heading }) => heading.getBoundingClientRect().top <= 120).pop();
+  const before = sections.find(({ link }) => link.classList.contains('on'));
   for (const section of sections) section.link.classList.toggle('on', section === current);
+  if (current && current !== before) keepInView(current.link);
+  if (!current && before) before.link.closest('.side')?.scrollTo(0, 0); // back above the first heading
 
   catchUp();
+}
+// a long "On this page" scrolls inside its column: keep the marked section in sight there
+function keepInView(link: HTMLElement) {
+  const box = link.closest<HTMLElement>('.side');
+  if (!box || box.scrollHeight <= box.clientHeight) return;
+  const top = link.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  if (top < 40 || top > box.clientHeight - 60) box.scrollTop += top - box.clientHeight / 2;
 }
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);

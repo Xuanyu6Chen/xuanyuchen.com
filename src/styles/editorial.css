@@ -599,6 +599,13 @@ html[lang='en'] .note article > .prose:last-of-type > p:first-child {
     align-self: start;
     max-height: calc(100vh - 120px);
     overflow: auto;
+    /* a long "On this page" scrolls like the series column: no visible bar, soft fades at the edges */
+    padding: 0 0 30px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent 100%);
+  }
+  .side::-webkit-scrollbar {
+    display: none;
   }
   .side .toc {
     position: static;
