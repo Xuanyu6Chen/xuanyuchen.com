@@ -632,6 +632,50 @@ html[lang='en'] .note article > .prose:last-of-type > p:first-child {
 .prose pre {
   border-radius: 0;
 }
+/* Code blocks on the card colour, in the site's own colours: green keywords, gold numbers, violet
+   functions, brown strings, grey italic comments. A long line scrolls without a visible bar; a fade at the right edge
+   shows there is more. The highlighter's theme (min-light / min-dark) marks each kind with a fixed
+   colour, and those are matched here */
+.prose pre.astro-code {
+  --code-text: var(--fg);
+  --code-key: var(--c4);
+  --code-num: var(--acc);
+  --code-fn: var(--c2);
+  --code-str: var(--c6);
+  --code-note: var(--muted);
+  padding-right: 28px;
+  background-color: var(--card);
+  border-color: var(--line);
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.prose pre.astro-code::-webkit-scrollbar {
+  display: none;
+}
+.prose .callout pre.astro-code {
+  background-color: var(--bg);
+}
+.prose .astro-code span[style*='--shiki-light:#212121'],
+.prose .astro-code span[style*='--shiki-light:#24292E'],
+.prose .astro-code span[style*='--shiki-light:#FF9800'] {
+  color: var(--code-text);
+}
+.prose .astro-code span[style*='--shiki-light:#D32F2F'] {
+  color: var(--code-key);
+}
+.prose .astro-code span[style*='--shiki-light:#1976D2'] {
+  color: var(--code-num);
+}
+.prose .astro-code span[style*='--shiki-light:#6F42C1'] {
+  color: var(--code-fn);
+}
+.prose .astro-code span[style*='--shiki-light:#22863A'] {
+  color: var(--code-str);
+}
+.prose .astro-code span[style*='--shiki-light:#C2C3C5'] {
+  color: var(--code-note);
+  font-style: italic;
+}
 /* The column beside a note: "On this page" */
 .side {
   display: grid;

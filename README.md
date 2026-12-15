@@ -124,7 +124,7 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
    |---|---|
    | `$x^2$` and `$$ ... $$` | a formula (LaTeX, drawn at build time by MathJax); `$$ ... $$` on a line of its own is centred. A price such as `$73` stays a price |
    | a new line inside a paragraph | a new line on the page, as in Obsidian |
-   | a code block labelled with a language (`python`, `r`, ...) | coloured code with that label in its corner |
+   | a code block labelled with a language (`python`, `r`, ...) | code in the site's colours on the card colour, its label in the corner; a long line scrolls with no visible bar |
    | a code block labelled `mermaid` | a diagram, drawn in the browser (`src/scripts/site.ts`) in the site's colours |
    | a `mermaid` box whose label is the title of a folded callout (`> [!note]- Title`) in the same note | a button: clicking the box opens that callout as a card under it, and the boxes and arrows below move down to make room; several can be open at once (`linkDetails` in `src/scripts/site.ts`) |
    | `==text==` | highlighted text |
