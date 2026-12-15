@@ -244,6 +244,14 @@ function callout(quote) {
   }
   const body = quote.children.filter((child) => child !== first || first.children.length);
 
+  // > [!example]- Example 6: find …   "Example 6" becomes a small label above the rest of the title
+  // > [!example]- Example 2 (Orthogonal): is …   the label is "Example 2 (Orthogonal)"
+  const number = kind.toLowerCase() === 'example' && heading[0]?.type === 'text' ? heading[0].value.match(/^\s*(Example \d+(?:\s*\([^()]*\))?)\s*:\s*/) : null;
+  if (number) {
+    heading[0].value = heading[0].value.slice(number[0].length);
+    heading.unshift(el('span', { className: ['ex-n'] }, [text(number[1])]));
+  }
+
   quote.properties = { className: ['callout'], dataCallout: kind.toLowerCase() };
   if (fold) {
     quote.tagName = 'details';

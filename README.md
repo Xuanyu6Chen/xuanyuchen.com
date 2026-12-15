@@ -130,6 +130,7 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
    | `==text==` | highlighted text |
    | `*text*` | italics one step heavier than the text (weight 500), so a defined term stands out; bold stays stronger (700), and italics inside bold stay bold |
    | `> [!note] Title` | a callout card; `[!note]-` starts folded |
+   | `> [!example]- Example 6: find …` | a folded example: the title in normal text, "Example 6" (or "Example 6 (Label)" from `Example 6 (Label): …`) as a small gold label above it, and + / − on the right |
    | `[[Note]]`, `[[Note\|shown text]]`, `[[Note#Heading]]` | a link to that note if it is published, plain text if not. `Note` is the site file name |
 
 A note with `draft: true`, or a `pubDate` in the future, appears in `npm run dev` only.
