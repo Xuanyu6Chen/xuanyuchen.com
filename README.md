@@ -122,7 +122,7 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
 
    | Written | Becomes |
    |---|---|
-   | `$x^2$` and `$$ ... $$` | a formula (LaTeX, drawn at build time by MathJax); `$$ ... $$` on a line of its own is centred. A price such as `$73` stays a price |
+   | `$x^2$` and `$$ ... $$` | a formula (LaTeX, drawn at build time by MathJax); `$$ ... $$` on a line of its own is centred. One a little too wide for the column (up to a tenth) is set slightly smaller to fit, a wider one scrolls sideways. A price such as `$73` stays a price |
    | a new line inside a paragraph | a new line on the page, as in Obsidian |
    | a code block labelled with a language (`python`, `r`, ...) | code in the site's colours on the card colour, its label in the corner; a long line scrolls with no visible bar |
    | a code block labelled `mermaid` | a diagram, drawn in the browser (`src/scripts/site.ts`) in the site's colours |

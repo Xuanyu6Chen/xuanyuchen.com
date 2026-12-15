@@ -1,6 +1,6 @@
 // Everything the site does after it loads: which animation a page change gets, things rising in
 // as you scroll, the bar at the top, the Notes switch and its topic folds, the light/dark button, search,
-// and drawing a note's diagrams.
+// drawing a note's diagrams, and fitting formulas that are only a little too wide.
 // Pages are swapped in place (see <ClientRouter /> in Page.astro), so this file runs once and
 // listens on the document instead of on elements that get replaced.
 import { navigate } from 'astro:transitions/client';
@@ -576,8 +576,32 @@ document.addEventListener('dragstart', (event) => {
 });
 document.addEventListener('astro:before-swap', () => root.classList.remove('zoomed'));
 
+/* 11. Formulas. One only a little wider than the column (up to a tenth) is set a little smaller, so it
+   fits with no scrollbar. A wider one keeps scrolling sideways (site.css). Measured again when a
+   folded example opens and when the window changes width. */
+const FIT = 1.1;
+function fitFormulas(scope: ParentNode = document) {
+  for (const m of scope.querySelectorAll<HTMLElement>('.prose mjx-container[display="true"]')) {
+    m.style.fontSize = '';
+    const room = m.clientWidth;
+    if (!room) continue; // inside a closed fold: measured when it opens
+    const need = m.scrollWidth;
+    if (need > room && need <= room * FIT) m.style.fontSize = `${Math.floor((room / need) * 1000) / 10}%`;
+  }
+}
+document.addEventListener('toggle', (event) => {
+  const fold = event.target;
+  if (fold instanceof HTMLDetailsElement && fold.open) fitFormulas(fold);
+}, true);
+let fitting = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(fitting);
+  fitting = requestAnimationFrame(() => fitFormulas());
+});
+
 // Runs on the first load and after every page change
 document.addEventListener('astro:page-load', () => {
+  fitFormulas();
   drawDiagrams();
   reveal();
   findSections();
