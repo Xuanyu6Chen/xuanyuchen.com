@@ -1,195 +1,245 @@
 ---
 title: 'Linear Algebra (1): Ax = b'
-description: 'Linear algebra starts from one equation, Ax = b.'
+description: ''
 pubDate: 2026-10-13
+updatedDate: 2026-12-14
 series:
   id: linear-algebra
   order: 1
 draft: false
 ---
 
-```mermaid
-flowchart TD
-  A["Ax = b"] --> B["Vector Space"]
-  B --> C["Subspace"]
-  C --> D["Linear Combination"]
-  D --> E["Span"]
-  E --> F["Column Space"]
-  E --> G["Null Space"]
-  F --> H["Linear Independence"]
-  G --> H
-  H --> I["Basis and Dimension"]
-  I --> J["Rank–Nullity Theorem"]
-  J --> K["Solutions of Ax = b"]
-```
+This series is a set of notes for learning linear algebra. Linear algebra is the math of vectors and matrices, and it is **one of the most useful parts of math**. It sits underneath statistics, data analysis, machine learning, computer graphics, physics and economic models, since most of them come down to working with many variables at once. 
 
-> [!note]- Ax = b
-> **Setup.** A system of $m$ linear equations in $n$ unknowns is written $Ax = b$, where
->
-> - $A \in M_{m \times n}(\mathbb{R})$ is the coefficient matrix,
-> - $x \in \mathbb{R}^n$ is the vector of unknowns,
-> - $b \in \mathbb{R}^m$ is the right-hand side.
->
-> **Definitions.**
->
-> - Augmented matrix: $[\,A \mid b\,]$.
-> - Consistent: the system has at least one solution. Otherwise it is inconsistent.
-> - Row echelon form (REF): every zero row is at the bottom, and the leading (first non-zero) entry of each row lies to the right of the leading entry of the row above it.
-> - Pivot: a leading entry of REF. A pivot column is a column that contains a pivot.
-> - Basic variable: a variable whose column is a pivot column. Free variable: a variable whose column is not.
->
-> **Questions.** Does a solution exist? Is it unique? What do all the solutions look like? The boxes below build the tools; the last box answers them.
+---
+Most of basic linear algebra comes back to one question: **when does $A\mathbf{x} = \mathbf{b}$ have a solution, and what are all the solutions?** A system of linear equations such as
+$$\begin{cases} x_1 + 2x_2 = 5 \\ 3x_1 - x_2 = 1 \end{cases}$$
+is the same as one matrix equation
+$$\underbrace{\begin{bmatrix} 1 & 2 \\ 3 & -1 \end{bmatrix}}_{A} \underbrace{\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}}_{\mathbf{x}} = \underbrace{\begin{bmatrix} 5 \\ 1 \end{bmatrix}}_{\mathbf{b}}$$
+where $A$ holds the coefficients, $\mathbf{x}$ the unknowns, and $\mathbf{b}$ the right-hand side. 
 
-> [!note]- Vector Space
-> **Definition.** A vector space is a set $V$ with two operations, addition and scalar multiplication, such that the following 10 axioms hold for all $u, v, w \in V$ and all scalars $c, d \in \mathbb{R}$.
->
-> **Addition**
->
-> 1. Closure: $u + v \in V$
-> 2. Commutativity: $u + v = v + u$
-> 3. Associativity: $(u + v) + w = u + (v + w)$
-> 4. Zero vector: there is a $0 \in V$ with $u + 0 = u$
-> 5. Additive inverse: each $u$ has a $-u \in V$ with $u + (-u) = 0$
->
-> **Scalar multiplication**
->
-> 6. Closure: $cu \in V$
-> 7. Distributivity over vectors: $c(u + v) = cu + cv$
-> 8. Distributivity over scalars: $(c + d)u = cu + du$
-> 9. Associativity: $c(du) = (cd)u$
-> 10. Identity: $1u = u$
->
-> **Examples.**
->
-> | Space | Elements |
-> |---|---|
-> | $\mathbb{R}^n$ | columns of $n$ real numbers |
-> | $P_n$ | polynomials of degree at most $n$ |
-> | $M_{m \times n}$ | $m \times n$ real matrices |
-> | $C(\mathbb{R})$ | continuous functions on $\mathbb{R}$ |
+In general, a system has **no solution, exactly one, or infinitely many**, and this note builds the tools to tell which.
 
-> [!note]- Subspace
-> **Definition.** A subspace of $V$ is a subset $W \subseteq V$ that is itself a vector space under the operations of $V$.
->
-> **Subspace test.** $W$ is a subspace if and only if
->
-> 1. Zero vector: $0 \in W$
-> 2. Closure under addition: $u, v \in W \Rightarrow u + v \in W$
-> 3. Closure under scalar multiplication: $u \in W,\ c \in \mathbb{R} \Rightarrow cu \in W$
->
-> The other axioms are inherited from $V$.
->
-> **Non-example.** $W = \left\{ (0, m, n)^T : m, n \in \mathbb{Z} \right\} \subseteq \mathbb{R}^3$ is not a subspace: it is not closed under scalar multiplication, since $\tfrac{1}{2}(0, 1, 1)^T \notin W$.
+The first note starts with Gaussian elimination, then vector spaces, linear combinations and spans, column and null spaces, linear independence, bases and dimension, and finally row spaces and rank.
 
-> [!note]- Linear Combination
-> **Definition.** A linear combination of $v_1, \dots, v_k \in V$ is a vector of the form
->
-> $$c_1 v_1 + c_2 v_2 + \cdots + c_k v_k, \qquad c_1, \dots, c_k \in \mathbb{R}$$
->
-> The scalars $c_1, \dots, c_k$ are the weights.
+---
+## Gaussian elimination
+Gaussian elimination solves $A\mathbf{x} = \mathbf{b}$ by simplifying the equations step by step, without changing the solutions.
 
-> [!note]- Span
-> **Definition.** The span of $v_1, \dots, v_k$ is the set of all their linear combinations:
->
-> $$\text{Span}\{v_1, \dots, v_k\} = \{ c_1 v_1 + \cdots + c_k v_k : c_i \in \mathbb{R} \}$$
->
-> **Properties.**
->
-> - $\text{Span}\{v_1, \dots, v_k\}$ is always a subspace of $V$.
-> - If $\{v_1, v_2, \dots, v_k\}$ spans $V$, then so does
->
->   $$\{v_1,\ v_1 + v_2,\ \dots,\ v_1 + v_2 + \cdots + v_k\}$$
+### Augmented matrix
+The *augmented matrix* puts $\mathbf{b}$ next to $A$ as one extra column:
+$$\left[\begin{array}{cc|c} 1 & 2 & 5 \\ 3 & -1 & 1 \end{array}\right] = [A \mid \mathbf{b}]$$
+Each row is one equation, and each column before the bar is one variable.
 
-> [!note]- Column Space
-> **Definition.** For $A \in M_{m \times n}(\mathbb{R})$ with columns $A_1, \dots, A_n$, the column space of $A$ is
->
-> $$\mathcal{C}(A) = \text{Span}\{A_1, \dots, A_n\} = \{ Ax : x \in \mathbb{R}^n \} \subseteq \mathbb{R}^m$$
->
-> **Remark.** $Ax$ is a linear combination of the columns of $A$, with the entries of $x$ as weights:
->
-> $$Ax = x_1 A_1 + x_2 A_2 + \cdots + x_n A_n$$
->
-> **Theorem.** ==$Ax = b$ is consistent $\iff b \in \mathcal{C}(A)$==
+### Row operations
+There are three *elementary row operations*:
+- *Replacement*: add a multiple of one row to another row, $R_i + kR_j$.
+- *Interchange*: swap two rows, $R_i \leftrightarrow R_j$.
+- *Scaling*: multiply a row by a nonzero number, $kR_i$.
 
-> [!note]- Null Space
-> **Definition.** For $A \in M_{m \times n}(\mathbb{R})$, the null space of $A$ is
->
-> $$\mathcal{N}(A) = \{ x \in \mathbb{R}^n : Ax = 0 \} \subseteq \mathbb{R}^n$$
->
-> **Properties.**
->
-> - $\mathcal{N}(A)$ is a subspace of $\mathbb{R}^n$.
-> - If $x_p$ is one solution of $Ax = b$, then every solution has the form $x = x_p + x_h$ with $x_h \in \mathcal{N}(A)$.
+They **never change the solution set**, so we can use them freely. 
 
-> [!note]- Linear Independence
-> **Definition.** $\{v_1, \dots, v_k\}$ is linearly independent if
->
-> $$c_1 v_1 + \cdots + c_k v_k = 0 \quad \Rightarrow \quad c_1 = \cdots = c_k = 0$$
->
-> Otherwise it is linearly dependent: some non-trivial combination gives $0$, so one of the vectors is a linear combination of the others.
->
-> ==No redundancy: the only combination that gives $0$ is the trivial one.==
->
-> **Theorem.** For $A \in M_{m \times n}(\mathbb{R})$, the following are equivalent:
->
-> - the columns of $A$ are linearly independent;
-> - $\mathcal{N}(A) = \{0\}$;
-> - $Ax = 0$ has only the trivial solution.
->
-> **Example.** If $\{u, v\}$ is linearly independent, then so is $\{u + v,\ u - v\}$.
->
-> $$a_1(u + v) + a_2(u - v) = (a_1 + a_2)u + (a_1 - a_2)v = 0$$
->
-> Since $\{u, v\}$ is independent, $a_1 + a_2 = 0$ and $a_1 - a_2 = 0$, so $a_1 = a_2 = 0$.
+### Echelon form
+A matrix is in *echelon form* (REF) if
+- all nonzero rows are above any zero rows,
+- each leading entry (the first nonzero entry of a row) is to the right of the leading entry in the row above,
+- all entries below a leading entry are zero.
 
-> [!note]- Basis and Dimension
-> **Definition.** A basis of $V$ is a set of vectors in $V$ that
->
-> 1. is linearly independent, and
-> 2. spans $V$.
->
-> **Theorem.** If $\{v_1, \dots, v_k\}$ is a basis of $V$, every $v \in V$ can be written as $c_1 v_1 + \cdots + c_k v_k$ in exactly one way.
->
-> **Definition.** The dimension of $V$, $\dim V$, is the number of vectors in a basis of $V$. Every basis of $V$ has the same number of vectors.
->
-> **Definition.** The row space of $A$ is $\mathcal{R}(A)$ = span of the rows of $A$ $= \mathcal{C}(A^T) \subseteq \mathbb{R}^n$.
->
-> **Finding a basis.**
->
-> | Space | Basis |
-> |---|---|
-> | $\mathcal{C}(A)$ | the pivot columns of the original $A$ |
-> | $\mathcal{N}(A)$ | one vector per free variable, from the solution of $Ax = 0$ |
-> | $\mathcal{R}(A)$ | the non-zero rows of REF |
->
-> **Example.** $V = \{ A \in M_{3 \times 3}(\mathbb{R}) : A^T = -A \}$. The condition $A^T = -A$ forces a zero diagonal and $a_{ji} = -a_{ij}$:
->
-> $$A = \begin{bmatrix} 0 & b & c \\ -b & 0 & d \\ -c & -d & 0 \end{bmatrix} = b \begin{bmatrix} 0 & 1 & 0 \\ -1 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix} + c \begin{bmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ -1 & 0 & 0 \end{bmatrix} + d \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & -1 & 0 \end{bmatrix}$$
->
-> The three matrices form a basis, so $\dim V = 3$.
+$$\text{REF:} \quad \begin{bmatrix} \blacksquare & * & * & * & * \\ 0 & \blacksquare & * & * & * \\ 0 & 0 & 0 & \blacksquare & * \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}$$
 
-> [!note]- Rank–Nullity Theorem
-> **Definitions.** For $A \in M_{m \times n}(\mathbb{R})$:
->
-> - $\text{rank}(A) = \dim \mathcal{C}(A) = \dim \mathcal{R}(A)$ = number of pivots
-> - $\text{nullity}(A) = \dim \mathcal{N}(A)$ = number of free variables
->
-> **Theorem (Rank–Nullity).** ==$\text{rank}(A) + \text{nullity}(A) = n$==
->
-> Equivalently: number of pivots + number of free variables = number of columns = number of unknowns.
+It is in *reduced echelon form* (RREF) if also
+- each leading entry is $1$,
+- each leading $1$ is the only nonzero entry in its column.
 
-> [!note]- Solutions of Ax = b
-> For $A \in M_{m \times n}(\mathbb{R})$:
+$$\text{RREF:} \quad \begin{bmatrix} 1 & 0 & * & 0 & * \\ 0 & 1 & * & 0 & * \\ 0 & 0 & 0 & 1 & * \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}$$
+
+**Every matrix has exactly one RREF.** A *pivot position* is where a leading $1$ sits in the RREF, and a *pivot column* is a column with a pivot position. Elimination clears below each pivot from left to right to get echelon form, then clears above each pivot from right to left to get RREF.
+
+### Solving
+Variables in pivot columns are *basic variables*. The rest are *free variables*, which can be any number. Reading the RREF:
+- **No solution** when a row reads $[0 \ \cdots \ 0 \mid c]$ with $c \neq 0$, which says $0 = c$. The system is then *inconsistent*.
+- **Exactly one solution** when it is consistent and has no free variables.
+- **Infinitely many solutions** when it is consistent and has at least one free variable.
+
+With free variables, write the solution in *parametric vector form*, one vector for the fixed part plus one vector for each free variable.
+
+- *Infinitely many solutions*
+> [!example]- Example 1: solve $\begin{cases} x_1 + 2x_2 - x_3 = 3 \\ 2x_1 + 5x_2 + x_3 = 8 \\ x_1 + 3x_2 + 2x_3 = 5 \end{cases}$
+> Step 1. Clear below the first pivot:
+> $$\left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 2 & 5 & 1 & 8 \\ 1 & 3 & 2 & 5 \end{array}\right] \xrightarrow[R_3 - R_1]{R_2 - 2R_1} \left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 0 & 1 & 3 & 2 \\ 0 & 1 & 3 & 2 \end{array}\right]$$
+> Step 2. Clear below the second pivot, then above it:
+> $$\xrightarrow{R_3 - R_2} \left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 0 & 1 & 3 & 2 \\ 0 & 0 & 0 & 0 \end{array}\right] \xrightarrow{R_1 - 2R_2} \left[\begin{array}{ccc|c} 1 & 0 & -7 & -1 \\ 0 & 1 & 3 & 2 \\ 0 & 0 & 0 & 0 \end{array}\right]$$
+> Step 3. Read it off. $x_1$ and $x_2$ are basic, and $x_3$ is free:
+> $$\begin{cases} x_1 = -1 + 7x_3 \\ x_2 = 2 - 3x_3 \end{cases}$$
+> Step 4. Write it in parametric vector form:
+> $$\mathbf{x} = \begin{bmatrix} -1 \\ 2 \\ 0 \end{bmatrix} + x_3\begin{bmatrix} 7 \\ -3 \\ 1 \end{bmatrix}$$
+> Every value of $x_3$ gives a solution, so there are infinitely many.
+
+- *No solution*
+> [!example]- Example 2: solve the same system with the last equation changed to $x_1 + 3x_2 + 2x_3 = 6$
+> The same steps give
+> $$\left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 2 & 5 & 1 & 8 \\ 1 & 3 & 2 & 6 \end{array}\right] \sim \left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 0 & 1 & 3 & 2 \\ 0 & 0 & 0 & 1 \end{array}\right]$$
+> The last row says $0 = 1$, so the system is inconsistent and has no solution.
+
+## Vector spaces
+### Definition
+A *vector space* is a set $V$ of objects, called vectors, with an addition and a scalar multiplication that follow these rules for all $\mathbf{u}, \mathbf{v}, \mathbf{w}$ in $V$ and all scalars $c, d$:
+- **Closure**: $\mathbf{u} + \mathbf{v}$ and $c\mathbf{u}$ are in $V$.
+- **Addition**: $\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}$ and $(\mathbf{u} + \mathbf{v}) + \mathbf{w} = \mathbf{u} + (\mathbf{v} + \mathbf{w})$.
+- **Zero and negatives**: there is a zero vector with $\mathbf{u} + \mathbf{0} = \mathbf{u}$, and each $\mathbf{u}$ has a $-\mathbf{u}$ with $\mathbf{u} + (-\mathbf{u}) = \mathbf{0}$.
+- **Scalars**: $c(\mathbf{u} + \mathbf{v}) = c\mathbf{u} + c\mathbf{v}$, $(c + d)\mathbf{u} = c\mathbf{u} + d\mathbf{u}$, $c(d\mathbf{u}) = (cd)\mathbf{u}$ and $1\mathbf{u} = \mathbf{u}$.
+
+The main example is $\mathbb{R}^n$, the column vectors with $n$ real entries. Polynomials and matrices, with their usual addition and scaling, are vector spaces too.
+
+### Subspaces
+A *subspace* of $V$ is a subset $H$ that is a vector space on its own. To check it, three things are enough:
+- $\mathbf{0}$ is in $H$,
+- $H$ is closed under addition,
+- $H$ is closed under scalar multiplication.
+
+So **if $\mathbf{0}$ is not in $H$, it is not a subspace**. The smallest subspace is $\{\mathbf{0}\}$, and the largest is $V$ itself.
+
+- *Subspace check*
+> [!example]- Example 3: is $H = \{(x, y, z) : x - 2y + z = 0\}$ a subspace of $\mathbb{R}^3$? Is $K = \{(x, y) : y = x + 1\}$ a subspace of $\mathbb{R}^2$?
+> For $H$:
+> - $(0, 0, 0)$ satisfies $0 - 0 + 0 = 0$, so $\mathbf{0}$ is in $H$.
+> - If $(x_1, y_1, z_1)$ and $(x_2, y_2, z_2)$ are in $H$, then
+> $$
+> \begin{aligned}
+> (x_1 + x_2) - 2(y_1 + y_2) + (z_1 + z_2) &= (x_1 - 2y_1 + z_1) + (x_2 - 2y_2 + z_2) \\
+> &= 0 + 0 = 0 &\text{Since both are in } H
+> \end{aligned}
+> $$
+> - Likewise $cx - 2cy + cz = c(x - 2y + z) = 0$.
 >
-> | Space | What it answers |
-> |---|---|
-> | $\mathcal{C}(A)$ | Existence: a solution exists $\iff b \in \mathcal{C}(A)$ |
-> | $\mathcal{R}(A)$ | If consistent, how many equations are necessary to solve it: $\text{rank}(A)$ |
-> | $\mathcal{N}(A)$ | Uniqueness and the form of all solutions: $x = x_p + x_h,\ x_h \in \mathcal{N}(A)$ |
+> All three hold, so $H$ is a subspace. For $K$, the point $(0, 0)$ gives $0 \neq 0 + 1$, so $\mathbf{0}$ is not in $K$ and $K$ is not a subspace.
+
+## Linear combinations and spans
+### Linear combination
+A *linear combination* of $\mathbf{v}_1, \dots, \mathbf{v}_p$ is any vector
+$$c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \cdots + c_p\mathbf{v}_p$$
+where $c_1, \dots, c_p$ are scalars, called *weights*.
+
+**A matrix times a vector is a linear combination of the columns.** If $A = [\mathbf{a}_1 \ \cdots \ \mathbf{a}_n]$, then
+$$A\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + \cdots + x_n\mathbf{a}_n$$
+So $A\mathbf{x} = \mathbf{b}$ has a solution exactly when $\mathbf{b}$ is a linear combination of the columns of $A$.
+
+### Span
+The *span* of $\mathbf{v}_1, \dots, \mathbf{v}_p$ is the set of all their linear combinations:
+$$\operatorname{Span}\{\mathbf{v}_1, \dots, \mathbf{v}_p\} = \{c_1\mathbf{v}_1 + \cdots + c_p\mathbf{v}_p : c_1, \dots, c_p \in \mathbb{R}\}$$
+A span is always a subspace. To test whether $\mathbf{b}$ is in it, row reduce $[\mathbf{v}_1 \ \cdots \ \mathbf{v}_p \mid \mathbf{b}]$ and check that it is consistent. **The columns of an $m \times n$ matrix $A$ span $\mathbb{R}^m$ exactly when $A$ has a pivot in every row.**
+
+- *Is b in the span*
+> [!example]- Example 4: let $\mathbf{v}_1 = (1, 0, 2)$ and $\mathbf{v}_2 = (2, 1, 3)$. Is $\mathbf{b} = (4, 1, 7)$ in $\operatorname{Span}\{\mathbf{v}_1, \mathbf{v}_2\}$? Is $(1, 1, 0)$?
+> Step 1. Set $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 = \mathbf{b}$:
+> $$\begin{cases} c_1 + 2c_2 = 4 \\ c_2 = 1 \\ 2c_1 + 3c_2 = 7 \end{cases}$$
+> Step 2. The first two give $c_2 = 1$ and $c_1 = 2$. The third checks out, $2(2) + 3(1) = 7$. So $\mathbf{b} = 2\mathbf{v}_1 + \mathbf{v}_2$ is in the span.
 >
-> | Property | REF | Rank | Space |
-> |---|---|---|---|
-> | consistent for every $b$ | a pivot in every row | $\text{rank}(A) = m$ | $\mathcal{C}(A) = \mathbb{R}^m$ |
-> | at most one solution | a pivot in every column, no free variables | $\text{rank}(A) = n$ | $\mathcal{N}(A) = \{0\}$ |
->
-> **Corollary.** $Ax = b$ has exactly one solution for every $b$ $\iff \text{rank}(A) = m = n$, that is, $A$ is square and invertible.
+> For $(1, 1, 0)$, the first two give $c_2 = 1$ and $c_1 = -1$, but then $2(-1) + 3(1) = 1 \neq 0$. The system is inconsistent, so $(1, 1, 0)$ is not in the span.
+
+## Column space and null space
+Every matrix comes with two subspaces. One collects the outputs $A\mathbf{x}$, and the other collects the solutions of $A\mathbf{x} = \mathbf{0}$.
+
+### Column space
+For an $m \times n$ matrix $A$, the *column space* is the span of its columns:
+$$\operatorname{Col} A = \operatorname{Span}\{\mathbf{a}_1, \dots, \mathbf{a}_n\} = \{A\mathbf{x} : \mathbf{x} \in \mathbb{R}^n\}$$
+It is a subspace of $\mathbb{R}^m$, and **$A\mathbf{x} = \mathbf{b}$ has a solution exactly when $\mathbf{b}$ is in $\operatorname{Col} A$**.
+
+### Null space
+The *null space* is the set of solutions of the *homogeneous* system $A\mathbf{x} = \mathbf{0}$:
+$$\operatorname{Nul} A = \{\mathbf{x} \in \mathbb{R}^n : A\mathbf{x} = \mathbf{0}\}$$
+It is a subspace of $\mathbb{R}^n$. It always contains $\mathbf{0}$, the *trivial solution*, and it has other solutions exactly when there is a free variable. To describe it, solve $A\mathbf{x} = \mathbf{0}$ in parametric vector form. The vectors that multiply the free variables span $\operatorname{Nul} A$.
+
+- *Column space and null space*
+> [!example]- Example 5: let $A = \begin{bmatrix} 1 & 2 & 0 & 3 \\ 2 & 4 & 1 & 8 \\ 1 & 2 & 1 & 5 \end{bmatrix}$. Find a spanning set for $\operatorname{Nul} A$
+> Step 1. Row reduce $A$:
+> $$\begin{bmatrix} 1 & 2 & 0 & 3 \\ 2 & 4 & 1 & 8 \\ 1 & 2 & 1 & 5 \end{bmatrix} \xrightarrow[R_3 - R_1]{R_2 - 2R_1} \begin{bmatrix} 1 & 2 & 0 & 3 \\ 0 & 0 & 1 & 2 \\ 0 & 0 & 1 & 2 \end{bmatrix} \xrightarrow{R_3 - R_2} \begin{bmatrix} 1 & 2 & 0 & 3 \\ 0 & 0 & 1 & 2 \\ 0 & 0 & 0 & 0 \end{bmatrix}$$
+> Step 2. The pivots are in columns 1 and 3, so $x_2$ and $x_4$ are free:
+> $$\begin{cases} x_1 = -2x_2 - 3x_4 \\ x_3 = -2x_4 \end{cases}$$
+> Step 3. Write it in parametric vector form:
+> $$\mathbf{x} = x_2\begin{bmatrix} -2 \\ 1 \\ 0 \\ 0 \end{bmatrix} + x_4\begin{bmatrix} -3 \\ 0 \\ -2 \\ 1 \end{bmatrix}$$
+> So $\operatorname{Nul} A = \operatorname{Span}\{(-2, 1, 0, 0),\ (-3, 0, -2, 1)\}$, a subspace of $\mathbb{R}^4$. $\operatorname{Col} A$ is the span of the four columns, a subspace of $\mathbb{R}^3$.
+
+## Linear independence
+### Definition
+Vectors $\mathbf{v}_1, \dots, \mathbf{v}_p$ are *linearly independent* if
+$$c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \cdots + c_p\mathbf{v}_p = \mathbf{0}$$
+only has the trivial solution $c_1 = \cdots = c_p = 0$. Otherwise they are *linearly dependent*, and **at least one of them is a linear combination of the others**.
+
+For the columns of a matrix,
+$$\text{columns of } A \text{ independent} \iff A\mathbf{x} = \mathbf{0} \text{ has only } \mathbf{x} = \mathbf{0} \iff \text{a pivot in every column}$$
+Quick checks:
+- A set that contains $\mathbf{0}$ is dependent.
+- Two vectors are dependent exactly when one is a multiple of the other.
+- More than $n$ vectors in $\mathbb{R}^n$ are always dependent.
+
+- *Dependence relation*
+> [!example]- Example 6: are $\mathbf{v}_1 = (1, 2, 1)$, $\mathbf{v}_2 = (0, 1, 3)$, $\mathbf{v}_3 = (2, 3, -1)$ linearly independent?
+> Step 1. Put them in the columns and row reduce:
+> $$\begin{bmatrix} 1 & 0 & 2 \\ 2 & 1 & 3 \\ 1 & 3 & -1 \end{bmatrix} \xrightarrow[R_3 - R_1]{R_2 - 2R_1} \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \\ 0 & 3 & -3 \end{bmatrix} \xrightarrow{R_3 - 3R_2} \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix}$$
+> Step 2. Column 3 has no pivot, so $c_3$ is free and the vectors are dependent.
+> Step 3. Find the relation. From the RREF, $c_1 = -2c_3$ and $c_2 = c_3$. Taking $c_3 = 1$,
+> $$-2\mathbf{v}_1 + \mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}, \qquad \text{so } \mathbf{v}_3 = 2\mathbf{v}_1 - \mathbf{v}_2$$
+
+## Bases and dimension
+### Basis
+A *basis* of a subspace $H$ is a set of vectors that
+- is linearly independent, and
+- spans $H$.
+
+It is the smallest spanning set, with no extra vectors. The *standard basis* of $\mathbb{R}^n$ is $\mathbf{e}_1, \dots, \mathbf{e}_n$, the columns of the identity matrix $I_n$.
+
+### Dimension
+**Every basis of $H$ has the same number of vectors.** That number is the *dimension*, $\dim H$. So $\dim \mathbb{R}^n = n$ and $\dim\{\mathbf{0}\} = 0$.
+
+If $\dim H = p$, then any $p$ linearly independent vectors in $H$ form a basis, and so do any $p$ vectors that span $H$. Only one of the two conditions needs checking.
+
+### Bases for Col A and Nul A
+- **Col A**: the pivot columns of $A$ itself, not of its echelon form. So $\dim \operatorname{Col} A$ is the number of pivots.
+- **Nul A**: the vectors from the parametric vector form of $A\mathbf{x} = \mathbf{0}$. So $\dim \operatorname{Nul} A$ is the number of free variables.
+
+- *Bases from row reduction*
+> [!example]- Example 7: find bases for $\operatorname{Col} A$ and $\operatorname{Nul} A$, with $A$ from Example 5
+> The echelon form from Example 5 has pivots in columns 1 and 3. Take those columns from $A$ itself:
+> $$\operatorname{Col} A: \left\{\begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix}, \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}\right\}, \qquad \dim \operatorname{Col} A = 2$$
+> The two vectors from the parametric vector form are independent, since each has a $1$ where the other has a $0$:
+> $$\operatorname{Nul} A: \left\{\begin{bmatrix} -2 \\ 1 \\ 0 \\ 0 \end{bmatrix}, \begin{bmatrix} -3 \\ 0 \\ -2 \\ 1 \end{bmatrix}\right\}, \qquad \dim \operatorname{Nul} A = 2$$
+
+## Row space and rank
+### Row space
+The *row space* $\operatorname{Row} A$ is the span of the rows of $A$, a subspace of $\mathbb{R}^n$. Row operations do not change it, so **the nonzero rows of an echelon form are a basis for $\operatorname{Row} A$**.
+
+### Rank
+The *rank* of $A$ is the dimension of its column space:
+$$\operatorname{rank} A = \dim \operatorname{Col} A = \text{number of pivots}$$
+Rows and columns give the same count, so $\dim \operatorname{Row} A = \operatorname{rank} A$ too.
+
+- *Row space and rank*
+> [!example]- Example 8: find a basis for $\operatorname{Row} A$ and the rank of $A$ from Example 5
+> The nonzero rows of the echelon form are a basis for $\operatorname{Row} A$:
+> $$\{(1, 2, 0, 3),\ (0, 0, 1, 2)\}$$
+> There are 2 pivots, so $\operatorname{rank} A = 2$. This matches $\dim \operatorname{Col} A = 2$ from Example 7 and $\dim \operatorname{Row} A = 2$ here.
+
+## Rank–nullity Theorem
+The dimension of the null space is called the *nullity*. For an $m \times n$ matrix $A$,
+$$\operatorname{rank} A + \dim \operatorname{Nul} A = n$$
+**Rank plus nullity equals the number of columns**.
+
+- $\operatorname{rank} A \le \min(m, n)$
+- **Columns independent** $\iff \dim \operatorname{Nul} A = 0 \iff \operatorname{rank} A = n$.
+
+- *Check with Example 5*
+> [!example]- Example 9: check rank–nullity for $A$ from Example 5
+> $A$ is $3 \times 4$, so $n = 4$. Example 8 gave $\operatorname{rank} A = 2$, and Example 7 gave $\dim \operatorname{Nul} A = 2$:
+> $$\operatorname{rank} A + \dim \operatorname{Nul} A = 2 + 2 = 4 = n$$
+
+- *Impossible null space*
+> [!example]- Example 10: can a $6 \times 9$ matrix have a null space of dimension 2?
+> The rank is at most $\min(6, 9) = 6$, so by rank–nullity
+> $$\dim \operatorname{Nul} A = 9 - \operatorname{rank} A \ge 9 - 6 = 3$$
+> So the null space has dimension at least 3, and **2 is impossible**.
+
+---
+Solving $A\mathbf{x} = \mathbf{b}$ comes down to row reducing, and the pivots tell us everything: whether a solution exists, how many there are, and the size of $\operatorname{Col} A$, $\operatorname{Nul} A$ and $\operatorname{Row} A$.
+
+Next, we'll look at functions between vector spaces that keep addition and scalar multiplication, the linear transformations.
