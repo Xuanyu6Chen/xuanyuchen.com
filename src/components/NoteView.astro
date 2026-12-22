@@ -1,5 +1,6 @@
 ---
 // One note as a page, in English or in its Chinese version. Both addresses draw this.
+import FigureColors from './FigureColors.astro';
 import ReadingBar from './ReadingBar.astro';
 import NoteCover from './NoteCover.astro';
 import SeriesList from './SeriesList.astro';
@@ -85,6 +86,7 @@ const meta = [longDate(note.data.pubDate), updated, `${minutesToRead(shown)} min
     <span aria-hidden="true">&larr;</span> Back to notes
   </a>
 
+  <FigureColors body={shown.body ?? ''} />
   <div class="note">
     <article>
       <header class="note-head">

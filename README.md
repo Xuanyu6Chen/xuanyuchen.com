@@ -112,6 +112,9 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
    1.2% of the picture's width, with a thin strip added below when the corner holds content) by a
    stamp tool kept outside this repository. Stamp a new figure of your own before it goes up.
    Figures from other sources stay unstamped.
+   The Journal colors apply only to files listed in `src/lib/figure-palettes.ts`.
+   `FigureColors.astro` uses the same SVG filter in the article and its enlarged view.
+   Keep the stamped source files intact. AI in Syllabi and outside figures keep their original colors.
 3. Add a topic to `topics` in `site.config.ts`. In **By topic**, `subject` appears above the title
    and `about` below it. Unlisted topics go under “Other notes”. The overview shows the first
    three notes in reading order. Longer series have a “View all” link to `/posts/topic/<id>/`.

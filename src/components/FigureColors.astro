@@ -1,0 +1,36 @@
+---
+import { figurePalettes } from '../lib/figure-palettes';
+
+interface Props {
+  body: string;
+}
+
+const { body } = Astro.props;
+// Emit just the definitions this note uses. Selectors come from the fixed file
+// list, never from Markdown. The zoom dialog resolves src to an absolute URL.
+const used = figurePalettes
+  .map(({ name, matrix, files }) => ({ name, matrix, files: files.filter((file) => body.includes(file)) }))
+  .filter(({ files }) => files.length);
+const rules = used.map(({ name, files }) => {
+  const selectors = files.flatMap((file) => [
+    `.prose img[src="${file}"]`,
+    `dialog.zoom img[src$="${file}"]`,
+  ]);
+  return `${selectors.join(',')} { background-color: white; filter: url(#figure-${name}); }`;
+}).join('\n');
+---
+
+{used.length > 0 && (
+  <>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        {used.map(({ name, matrix }) => (
+          <filter id={`figure-${name}`} x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values={matrix} />
+          </filter>
+        ))}
+      </defs>
+    </svg>
+    <style is:inline set:html={rules}></style>
+  </>
+)}
