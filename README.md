@@ -2,9 +2,9 @@
 
 The source of [xuanyuchen.com](https://xuanyuchen.com): Xuanyu Chen's work and notes.
 
-The site has two tabs. **Work** is a gallery; each tile opens into its own page. **Notes** lists
-the same notes three ways: by card, by topic (the cards under their subject) or by date. It is built with [Astro](https://astro.build) into
-plain files (HTML, CSS, a little JavaScript) and served by GitHub Pages.
+The Journal homepage features the SVD note and its interactive image, followed by selected work
+and recent notes. Work lists projects. Notes can be browsed by date or by topic.
+Astro generates the static pages served by GitHub Pages.
 
 ## Run it
 
@@ -39,7 +39,10 @@ src/
   pages/               one file per address (table below)
   styles/site.css      the base look
   styles/editorial.css the editorial look on top of it: colours, type, note rows, covers
-  scripts/site.ts      everything that happens in the browser
+  styles/journal.css   Journal palette, homepage, navigation and reading layout
+  scripts/site.ts      search, diagrams, page transitions and note navigation
+  scripts/reading.ts   image comparison and reading preferences
+  art/                 full-colour Journal covers for notes and research projects
 astro.config.ts        build settings
 .github/workflows/     deploy.yml publishes the site
 ```
@@ -137,10 +140,20 @@ A note with `draft: true`, or a `pubDate` in the future, appears in `npm run dev
 
 ### A cover
 
-Every note has a cover: its subject's cloth colour (`editorial.css`, `.cover[data-subject]`),
-a gold frame, the series name at the top left and the part number at the top right, both taken
-from the title (`Money and Banking (19): …`). The middle is the note's own drawing:
-`content/covers/<same file name>.svg`. Without one, the number sits large in the middle.
+The homepage, Notes, and Work use full-colour SVG illustrations from
+`src/art/<note filename>.svg` and `src/art/work/<project slug>.svg`. Use the same
+base filename as the Markdown entry. The templates insert these files directly
+into the page, so keep them static, self-contained, and free of scripts.
+Use a 400 × 256 viewBox for notes and 640 × 284 for research.
+
+Set `cover: false` on a note to keep its rows text-only. The interactive feature
+on the homepage uses the photograph from the SVD note.
+
+#### Fallback drawings
+
+Without a Journal illustration, notes use the single-colour drawing from
+`content/covers/<note filename>.svg` or the note number. The following rules
+apply to that original library.
 
 A drawing shows **one** thing from the note: its main formula, its main graph, or a symbol for
 its main idea.
@@ -148,8 +161,8 @@ its main idea.
 | Rule | Why |
 |---|---|
 | `viewBox="0 0 240 140"`, drawing centred in it | every cover places it in the same box, so covers line up |
-| lines in `currentColor`, `fill="none"`, main lines 2.4 wide | they print in the cover's gold and match the other covers |
-| labels: `<text>` (sans, light ivory); `class="serif"` for serif; `class="gold"` for gold | the cover styles them; no fonts or colours in the file |
+| lines in `currentColor`, `fill="none"`, main lines 2.4 wide | they inherit the ink colour for the subject |
+| labels: `<text>` (sans); `class="serif"` for serif; `class="gold"` for the line colour | the cover styles them; no fonts or colours in the file |
 | dots: `<circle class="dot">`; axes: `class="ax"`; dashed: `class="dash"`; faint: `class="dim"` | the same look on every cover |
 | graph axes: origin `(44, 122)`, x to 216, y up to 12 | graphs sit the same way on every cover |
 | subscripts and superscripts: a `<tspan>` with `dy` and a smaller `font-size`, not ₀ ₁ ᵀ | the serif has no such glyphs and would fall back to another font |

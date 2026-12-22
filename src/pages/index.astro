@@ -1,33 +1,48 @@
 ---
-// The home page: the name, the selected work (site.config.ts, `featured`) and the latest notes.
-// Everything else has its own page: Work at /work/, Notes at /posts/.
 import Page from '../layouts/Page.astro';
-import WorkTiles from '../components/WorkTiles.astro';
-import NoteStory from '../components/NoteStory.astro';
-import { getFeatured, getNotes } from '../lib/content';
-
-const featured = await getFeatured();
-const latest = (await getNotes()).slice(0, 3); // the 3 newest
+import WorkPicture from '../components/WorkPicture.astro';
+import NoteCover from '../components/NoteCover.astro';
+import {getFeatured,getNotes,noteUrl,topicOf,minutesToRead,workUrl} from '../lib/content';
+import {shortTitle} from '../lib/links';
+const all = await getNotes();
+// Keep the interactive image tied to its source article as newer notes arrive.
+const feature = all.find(n=>n.id==='linear-algebra-9-spectral-theorem-and-svd');
+const latest = all.filter(n=>n!==feature).slice(0,2);
+const pieces=await getFeatured();
 ---
-
-<Page name>
-  {
-    featured.length > 0 && (
-      <>
-        <div class="sec" data-rv>
-          <h2>Selected work</h2>
-          <a class="more" href="/work/">All work &rarr;</a>
+<Page>
+  {feature && <section class="front" aria-labelledby="feature-title">
+    <figure class="compression" data-rank="original">
+      <div class="print" role="img" aria-label="A pavilion beside a lake, original photograph"></div>
+      <figcaption>
+        <div class="layers" role="group" aria-label="Compare image compression">
+          {['Original','5 layers','20 layers','50 layers'].map((item,i)=>
+            <button type="button" aria-pressed={i===0} data-layer={['original','5','20','50'][i]}>{item}</button>)}
         </div>
-        <WorkTiles pieces={featured} />
-      </>
-    )
-  }
-
-  <div class="sec latest-h" data-rv>
-    <h2>Latest notes</h2>
-    <a class="more" href="/posts/">All notes &rarr;</a>
+        <small>Photo by danielbuechele · <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener" target="_blank">CC BY 2.0</a> · Cropped from the article</small>
+      </figcaption>
+    </figure>
+    <a class="leadbox" href={noteUrl(feature)}>
+      <span class="rubric">Linear algebra &nbsp; / &nbsp; Part 9</span>
+      <h2 id="feature-title">Spectral Theorem{' '}<br/><em>and SVD</em></h2>
+      <p>How much of a photograph can you keep with just 20% of the data? Try the 50-layer version, then see how the math works.</p>
+      <div class="openline"><b>Read the note &nbsp;→</b><span>{minutesToRead(feature)} min read</span></div>
+    </a>
+  </section>}
+  <div class="pair">
+    <section class="column work-column">
+      <header><h2>Work</h2><a href="/work/">All work →</a></header>
+      {pieces.map(({entry,item})=><a class="brief" href={workUrl(entry)}>
+        <WorkPicture item={item} fallback={entry.data.description}/>
+        <div><small>{item.slug==='clip-h'?'NeurIPS 2026 workshop':item.status??'Research'}</small><h3>{entry.data.title}</h3></div>
+      </a>)}
+    </section>
+    <section class="column">
+      <header><h2>Recent notes</h2><a href="/posts/">All notes →</a></header>
+      {latest.map(note=><a class:list={['brief', { 'no-cover': !note.data.cover }]} href={noteUrl(note)}>
+        {note.data.cover && <span class="s-pic s-cover"><NoteCover note={note}/></span>}
+        <div><small>{topicOf(note)?.title}{note.data.series && ' · '+note.data.series.order}</small><h3>{shortTitle(note.data.title)}</h3></div>
+      </a>)}
+    </section>
   </div>
-  <ol class="feed">
-    {latest.map((note) => <NoteStory note={note} />)}
-  </ol>
 </Page>

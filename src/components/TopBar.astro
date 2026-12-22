@@ -26,8 +26,6 @@ const active = editor || path.startsWith('/posts')
 ---
 
 <header class="topbar">
-  <a class="brand" href={editor ? '/edit/' : '/'}>{editor ? `Editor | ${site.name}` : site.name}</a>
-  <div class="topbar-r">
     <nav class="tabs" aria-label="Main">
       {
         tabs.map((tab) => (
@@ -45,6 +43,10 @@ const active = editor || path.startsWith('/posts')
         ))
       }
     </nav>
+  {path==='/' ? <h1 class="head-name"><a class="brand" href="/">{site.name}</a></h1> :
+   <a class="brand" href={editor?'/edit/':'/'}>{editor?'Editor | ':''}{site.name}</a>}
+  <div class="topbar-r">
+    {!editor && <a href={site.links.Email}>Email ↗</a>}
 
     {
       !editor && (

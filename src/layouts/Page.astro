@@ -7,6 +7,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/instrument-serif/latin-400.css';
 import '../styles/site.css';
 import '../styles/editorial.css';
+import '../styles/journal.css';
 import { ClientRouter } from 'astro:transitions';
 import TopBar from '../components/TopBar.astro';
 import Name from '../components/Name.astro';
@@ -112,6 +113,7 @@ const article = published && {
     {!editor && <Search />}
     <script>
       import '../scripts/site.ts';
+      import '../scripts/reading.ts';
     </script>
   </body>
 </html>

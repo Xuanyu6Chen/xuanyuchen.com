@@ -1,8 +1,12 @@
-// Cover drawings, drawn on a 240 × 140 canvas in gold (currentColor):
-//   content/covers/<note file name>.svg  one per note; NoteCover.astro places it in the note's cover,
-//                                        and a note without one gets its number large in the middle
-//   content/covers/work/<slug>.svg       a piece of work whose tile is 'cover' (WorkPicture.astro)
-// README.md, "A cover", has the rules.
+// Full-colour Journal illustrations and the original single-colour fallback library
+// share note IDs or work/<slug> keys. Both are resolved at build time.
+const illustrations = import.meta.glob<string>('/src/art/**/*.svg', {
+  query: '?raw', import: 'default', eager: true,
+});
+
+export function journalCover(id: string): string | undefined {
+  return illustrations[`/src/art/${id}.svg`];
+}
 
 const files = import.meta.glob('/content/covers/**/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -43,6 +47,10 @@ export function checkCovers(ids: string[]) {
   if (checked) return;
   checked = true;
   const known = new Set(ids);
+  for (const file of Object.keys(illustrations)) {
+    const id = file.slice('/src/art/'.length, -'.svg'.length);
+    if (!known.has(id)) console.warn(`[covers] ${file} matches no note or listed work`);
+  }
   for (const id of art.keys()) {
     if (!known.has(id)) console.warn(`[covers] content/covers/${id}.svg matches no note in content/notes/ and no work in site.config.ts`);
   }

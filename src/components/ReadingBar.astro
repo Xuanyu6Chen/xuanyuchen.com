@@ -1,0 +1,25 @@
+---
+interface Props { headings: {depth:number; slug:string; text:string}[]; series?: boolean }
+const {headings, series} = Astro.props;
+---
+<div class="reading-bar" aria-label="Reading tools" role="group">
+  {headings.length>0 && <details class="read-menu">
+    <summary>Contents</summary>
+    <nav class="drop toc" aria-label="On this page"><ul>
+    {headings.map(h=><li class:list={[{sub:h.depth===3}]}><a href={'#'+h.slug}>{h.text}</a></li>)}
+    </ul></nav>
+  </details>}
+  {series && <details class="read-menu"><summary>Series</summary><div class="drop"><slot/></div></details>}
+  <details class="read-menu settings">
+    <summary aria-label="Reading settings"><span class="aa">Aa</span> <span class="read-label">Reading settings</span></summary>
+    <div class="drop">
+      <div class="font-choice"><span>Text size</span>
+        <div class="sizer"><button data-step="-1" aria-label="Decrease text size">−</button><output aria-live="polite">100%</output><button data-step="1" aria-label="Increase text size">+</button></div>
+      </div>
+      <div class="font-choice"><span>Typeface</span><div class="faces">
+        <button data-face="serif" aria-pressed="true">Serif</button><button data-face="sans" aria-pressed="false">Sans</button>
+      </div></div>
+      <button class="reset-reading" data-reset>Reset to defaults</button>
+    </div>
+  </details>
+</div>

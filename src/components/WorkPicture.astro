@@ -1,8 +1,7 @@
 ---
-// The picture for one piece of work. The same picture is its tile on the Work page and the
-// top of its own page, so one can grow into the other.
+// Research artwork is shared by the homepage and Work.
 import type { WorkItem } from '../../site.config';
-import { coverArt } from '../lib/covers';
+import { coverArt, journalCover } from '../lib/covers';
 
 interface Props {
   item: WorkItem;
@@ -16,11 +15,14 @@ const width = 480;
 const edge = 40;
 const gap = steps.length > 1 ? (width - edge * 2) / (steps.length - 1) : 0;
 // a symbol tile: one drawing on paper, from content/covers/work/<slug>.svg
-const art = item.tile === 'symbol' ? coverArt(`work/${item.slug}`) : undefined;
+const drawing = journalCover(`work/${item.slug}`);
+const art = !drawing && item.tile === 'symbol' ? coverArt(`work/${item.slug}`) : undefined;
 ---
 
 {
-  art ? (
+  drawing ? (
+    <div class:list={['art', 'study', item.slug, extra]} aria-hidden="true" set:html={drawing}/>
+  ) : art ? (
     <div class:list={['art', 'art-fig', 'art-sym', extra]}>
       <svg class="sym" viewBox={art.viewBox} fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={art.inner} />
     </div>

@@ -73,10 +73,10 @@ function reveal() {
         el.classList.add('in');
         el.animate(
           [
-            { opacity: 0, transform: 'translateY(26px)' },
+            { opacity: 0, transform: 'translateY(4px)' },
             { opacity: 1, transform: 'translateY(0)' },
           ],
-          { duration: 900, delay: order * 90, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' }
+          { duration: 240, delay: order * 25, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' }
         );
       });
     },
@@ -125,13 +125,13 @@ function onScroll() {
   const before = sections.find(({ link }) => link.classList.contains('on'));
   for (const section of sections) section.link.classList.toggle('on', section === current);
   if (current && current !== before) keepInView(current.link);
-  if (!current && before) before.link.closest('.side')?.scrollTo(0, 0); // back above the first heading
+  if (!current && before) before.link.closest('.toc')?.scrollTo(0, 0); // back above the first heading
 
   catchUp();
 }
-// a long "On this page" scrolls inside its column: keep the marked section in sight there
+// a long table of contents scrolls inside its menu: keep the marked section in sight there
 function keepInView(link: HTMLElement) {
-  const box = link.closest<HTMLElement>('.side');
+  const box = link.closest<HTMLElement>('.toc');
   if (!box || box.scrollHeight <= box.clientHeight) return;
   const top = link.getBoundingClientRect().top - box.getBoundingClientRect().top;
   if (top < 40 || top > box.clientHeight - 60) box.scrollTop += top - box.clientHeight / 2;

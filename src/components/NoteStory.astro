@@ -17,11 +17,10 @@ const text = opening(note.body) || plainText(note.data.description);
 
 <li class:list={['story', { 'top-story': lead, 'no-cover': !note.data.cover }]} data-rv>
   <a href={noteUrl(note)}>
-    <time class="s-date" datetime={note.data.pubDate.toISOString()}>{longDate(note.data.pubDate)}</time>
     <span class="s-text">
-      <span class="s-kick">
-        {[topic?.subject, topic?.title].filter(Boolean).join(' · ')}
-        {note.data.series && ` · ${note.data.series.order}`}
+      <span class="row-meta">
+        <span class="s-kick">{topic?.title ?? topic?.subject}{note.data.series && ' · '+note.data.series.order}</span>
+        <time class="s-date" datetime={note.data.pubDate.toISOString()}>{longDate(note.data.pubDate)}</time>
       </span>
       <span class="s-title">{shortTitle(note.data.title)}</span>
       {text && <span class="s-open">{text}</span>}

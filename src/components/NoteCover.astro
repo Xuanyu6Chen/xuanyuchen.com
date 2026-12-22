@@ -1,10 +1,7 @@
 ---
-// A note's cover: its subject's cloth colour, a thin gold frame, the series name at the top left,
-// the part number at the top right, and the note's own drawing in the middle (content/covers/,
-// read by src/lib/covers.ts). Without a drawing, the number sits large in the middle instead.
-// The subject colours and the layout are in editorial.css (.cover).
+// Fall back to the original symbol or a series number for notes without an illustration.
 import { topicOf, type Note } from '../lib/content';
-import { coverArt } from '../lib/covers';
+import { coverArt, journalCover } from '../lib/covers';
 
 interface Props {
   note: Note;
@@ -15,11 +12,16 @@ const topic = topicOf(note);
 const m = note.data.title.match(/^(.*?)\s*\((\d+)\):/);
 const series = m?.[1] ?? topic?.title ?? '';
 const number = m?.[2] ?? note.data.series?.order;
-const art = coverArt(note.id);
+const drawing = journalCover(note.id);
+const art = drawing ? undefined : coverArt(note.id);
 ---
 
-<span class:list={['cover', { bare: !art }]} data-subject={topic?.subject ?? 'Other'} aria-hidden="true">
-  <span class="cv-k">{series}</span>
-  {number && <span class="cv-n">{number}</span>}
-  {art && <svg class="cv-art" viewBox={art.viewBox} fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" set:html={art.inner} />}
-</span>
+{drawing ? (
+  <span class="journal-drawing" aria-hidden="true" set:html={drawing} />
+) : (
+  <span class:list={['cover', { bare: !art }]} data-subject={topic?.subject ?? 'Other'} aria-hidden="true">
+    <span class="cv-k">{series}</span>
+    {number && <span class="cv-n">{number}</span>}
+    {art && <svg class="cv-art" viewBox={art.viewBox} fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" set:html={art.inner} />}
+  </span>
+)}

@@ -1,5 +1,6 @@
 ---
 // One note as a page, in English or in its Chinese version. Both addresses draw this.
+import ReadingBar from './ReadingBar.astro';
 import NoteCover from './NoteCover.astro';
 import SeriesList from './SeriesList.astro';
 import { render } from 'astro:content';
@@ -54,7 +55,7 @@ const previews = Object.fromEntries(
   out.map((n) => [noteUrl(n), { title: shortTitle(n.data.title), topic: topicOf(n)?.title ?? '', text: plainText(n.data.description) }]),
 );
 
-// The notes in this topic, for the series list (left column on wide screens, under the title elsewhere)
+// The series menu uses the short title of each note.
 const seriesItems = siblings.map((n) => ({
   href: urlOf(n),
   title: titleOf(n),
@@ -76,7 +77,7 @@ const card = (n: Note) => ({ text: opening(n.body) || plainText(n.data.descripti
 
 const contents = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const updated = note.data.updatedDate && note.data.updatedDate > note.data.pubDate ? `Updated ${longDate(note.data.updatedDate)}` : '';
-const meta = [longDate(note.data.pubDate), updated, topic?.title, `${minutesToRead(shown)} min read`].filter(Boolean);
+const meta = [longDate(note.data.pubDate), updated, `${minutesToRead(shown)} min read`].filter(Boolean);
 ---
 
 <Page title={shown.data.title} description={plainText(shown.data.description)} published={note.data.pubDate} modified={note.data.updatedDate} lang={lang}>
@@ -84,16 +85,11 @@ const meta = [longDate(note.data.pubDate), updated, topic?.title, `${minutesToRe
     <span aria-hidden="true">&larr;</span> Back to notes
   </a>
 
-  <div class:list={['note', { 'has-series': hasSeries }]}>
-    {
-      hasSeries && (
-        <aside class="series-side">
-          <SeriesList topic={topic!.title} place={place} items={seriesItems} short />
-        </aside>
-      )
-    }
+  <div class="note">
     <article>
       <header class="note-head">
+        {topic && <p class="rubric">{topic.title}{hasSeries && ' · Part '+(place+1)+' of '+siblings.length}</p>}
+        <h1>{topic ? shortTitle(shown.data.title) : shown.data.title}</h1>
         <div class="note-top">
           <p class="meta">{meta.join(' · ')}</p>
           {zh && (
@@ -103,17 +99,18 @@ const meta = [longDate(note.data.pubDate), updated, topic?.title, `${minutesToRe
             </nav>
           )}
         </div>
-        <h1>{shown.data.title}</h1>
+
         {shown.data.description && <p class="lead" set:html={inlineHtml(shown.data.description)} />}
       </header>
+      <ReadingBar headings={contents} series={hasSeries}>
+        {hasSeries && <SeriesList topic={topic!.title} place={place} items={seriesItems} short/>}
+      </ReadingBar>
 
       {shown.data.intro && (
         <div class="prose">
           <p set:html={inlineHtml(shown.data.intro)} />
         </div>
       )}
-
-      {hasSeries && <SeriesList topic={topic!.title} place={place} items={seriesItems} class="in-flow" />}
 
       <div class="prose">
         <Content />
@@ -139,20 +136,6 @@ const meta = [longDate(note.data.pubDate), updated, topic?.title, `${minutesToRe
       )}
     </article>
 
-    <aside class="side">
-    {contents.length > 1 && (
-      <div class="toc" aria-label="On this page">
-        <p class="meta">On this page</p>
-        <ul>
-          {contents.map((h) => (
-            <li class:list={[{ sub: h.depth === 3 }]}>
-              <a href={`#${h.slug}`}>{h.text}</a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )}
-    </aside>
   </div>
   <script type="application/json" class="peek-data" set:html={JSON.stringify(previews)} />
 </Page>
