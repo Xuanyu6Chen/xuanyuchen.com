@@ -1,5 +1,5 @@
 /* The Editorial look, laid over site.css (loaded after it in Page.astro): warm paper, ink rules,
-   a gold accent, serif titles. Dark mode is the same design on warm black.
+   a gold accent, serif titles.
    Two golds: --acc (deep, readable as small text on the paper) and --gold (brighter, for large
    type and filled marks). --acc-ink is the gold used on an ink-coloured card (the dark tiles). */
 
@@ -25,25 +25,6 @@
   --c4: #2f6f5e;
   --c5: #2b4f8a;
   --c6: #8a5a2b;
-}
-.dark {
-  --bg: #15130f;
-  --fg: #eee7da;
-  --muted: #9a9184;
-  --line: #2f2a23;
-  --card: #1f1b15;
-  --paper: #1c1914;
-  --dot: #3a342b;
-  --marker: #5c4710;
-  --acc: #e2b54e;
-  --gold: #e9c25e;
-  --acc-ink: #8a5f00;
-  --c1: #e2b54e;
-  --c2: #a585c7;
-  --c3: #d4a54a;
-  --c4: #5fae96;
-  --c5: #6f95d6;
-  --c6: #c48d5c;
 }
 
 /* ---------- Basics ---------- */
@@ -634,7 +615,7 @@ html[lang='en'] .note article > .prose:last-of-type > p:first-child {
 }
 /* Code blocks on the card colour, in the site's own colours: green keywords, gold numbers, violet
    functions, brown strings, grey italic comments. A long line scrolls without a visible bar; a fade at the right edge
-   shows there is more. The highlighter's theme (min-light / min-dark) marks each kind with a fixed
+   shows there is more. The highlighter's theme (min-light) marks each kind with a fixed
    colour, and those are matched here */
 .prose pre.astro-code {
   --code-text: var(--fg);
@@ -932,9 +913,6 @@ kbd {
   line-height: 0.9;
   color: var(--gold);
 }
-.dark .s-pic:not(.s-plate) {
-  background: #f3efe6;
-}
 /* ---------- Covers: a cloth colour per subject, a gold frame, the series name, the part number,
    and the note's drawing (content/covers/, NoteCover.astro). Sizes are in cqh, measured on the
    cover's frame (.s-pic.s-cover), so a cover looks the same at any size. ---------- */
@@ -1015,8 +993,7 @@ kbd {
   transform: translate(-50%, -42%);
   font-size: 46cqh;
 }
-.s-pic.s-cover,
-.dark .s-pic.s-cover {
+.s-pic.s-cover {
   container-type: size; /* the cover's sizes (cqh) are measured on this frame */
   background: none;
   border-color: transparent;

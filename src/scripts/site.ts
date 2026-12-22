@@ -1,5 +1,5 @@
 // Everything the site does after it loads: which animation a page change gets, things rising in
-// as you scroll, the bar at the top, the Notes switch and topic pages, the light/dark button, search,
+// as you scroll, the bar at the top, the Notes switch and topic pages, search,
 // drawing a note's diagrams, and fitting formulas that are only a little too wide.
 // Pages are swapped in place (see <ClientRouter /> in Page.astro), so this file runs once and
 // listens on the document instead of on elements that get replaced.
@@ -200,18 +200,6 @@ document.addEventListener('click', (event) => {
   transition.finished.finally(() => delete root.dataset.nvAnim);
 }, true);
 
-/* 6. Light / dark. The choice is saved; Page.astro reads it back before each page paints. */
-document.addEventListener('click', (event) => {
-  if (!(event.target instanceof Element) || !event.target.closest('[data-toggle-theme]')) return;
-  const dark = root.classList.toggle('dark');
-  try {
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-  } catch {
-    /* storage can be blocked; the choice then lasts for this page only */
-  }
-  drawDiagrams();
-});
-
 /* 7. Search. Opens from the magnifier or with Cmd/Ctrl + K. The list of everything on the site
       is fetched once, the first time search opens (src/pages/search.json.ts builds it). */
 interface Entry {
@@ -325,9 +313,7 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-/* 8. Diagrams. A ```mermaid block in a note arrives as text and is drawn here, in the site's
-      own black and white. The drawing library is fetched only on a page that has a diagram,
-      and the diagrams are drawn again when light / dark changes. */
+/* 8. Load Mermaid only on pages with diagrams and use the site palette. */
 let drawn = 0; // every drawing gets its own id, so a redraw never collides with the one it replaces
 
 async function drawDiagrams() {
@@ -340,7 +326,6 @@ async function drawDiagrams() {
     theme: 'base',
     flowchart: { wrappingWidth: 260 }, // a box keeps a label of a few words on one line
     themeVariables: {
-      darkMode: root.classList.contains('dark'),
       fontFamily: colour('--sans'),
       fontSize: '15px',
       background: colour('--bg'),
@@ -467,7 +452,7 @@ function linkDetails(figure: HTMLElement) {
     };
   }
   refit = layout;
-  layout(); // a redraw (light / dark) starts from a fresh drawing: open cards go back in
+  layout();
 }
 
 window.addEventListener('resize', () => refit());

@@ -1,5 +1,4 @@
-/* The whole look of the site, top to bottom in the order things appear on a page.
-   Black and white only; dark mode is the same design with the two swapped. */
+/* Base styles in page order. */
 
 :root {
   --bg: #ffffff;
@@ -14,17 +13,7 @@
   --sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
   --serif: 'Instrument Serif', ui-serif, Georgia, serif; /* the subject headings on Notes, nowhere else */
-  color-scheme: light;
-}
-.dark {
-  --bg: #0a0a0a;
-  --fg: #fafafa;
-  --muted: #a3a3a3;
-  --line: #2a2a2a;
-  --card: #171717;
-  --dot: #404040;
-  --marker: #8a6d00;
-  color-scheme: dark;
+  color-scheme: only light;
 }
 
 /* ---------- Basics ---------- */
@@ -228,15 +217,6 @@ svg {
 .icon-btn:active {
   scale: 0.92;
 }
-/* the light/dark button shows a sun in light mode and a moon in dark mode */
-.moon,
-.dark .sun {
-  display: none;
-}
-.dark .moon {
-  display: block;
-}
-
 /* The name. It sits outside the part that changes, so it stays put between Work and Notes. */
 .hero {
   padding: clamp(40px, 8vw, 104px) 0 clamp(36px, 6vw, 72px);
@@ -1124,20 +1104,13 @@ html[data-nv='date'] .notes > .topics {
   background: none;
   font-size: inherit;
 }
-/* Code carries both colour sets; show the one that matches the theme */
+/* Shiki syntax colors */
 .astro-code {
   background-color: var(--shiki-light-bg);
 }
 .astro-code span {
   color: var(--shiki-light);
 }
-.dark .astro-code {
-  background-color: var(--shiki-dark-bg);
-}
-.dark .astro-code span {
-  color: var(--shiki-dark);
-}
-
 /* ---------- Search ---------- */
 .search {
   width: min(620px, calc(100vw - 32px));

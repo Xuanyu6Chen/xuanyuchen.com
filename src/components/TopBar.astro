@@ -1,5 +1,5 @@
 ---
-// The bar at the top: the name (the home page), the Work | Notes switch, search, and the light/dark button.
+// The bar at the top: the name (the home page), the Work | Notes switch, and search.
 // In the editor (src/editor/, dev server only) the name reads "Editor | Xuanyu Chen", and nothing leads out of it:
 // Notes is the editor's, and Work and search are left out.
 import { site } from '../../site.config';
@@ -58,15 +58,5 @@ const active = editor || path.startsWith('/posts')
         </button>
       )
     }
-
-    <button class="icon-btn" type="button" data-toggle-theme aria-label="Switch between light and dark">
-      <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path>
-      </svg>
-      <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
-      </svg>
-    </button>
   </div>
 </header>

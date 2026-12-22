@@ -79,9 +79,8 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
    | none | every other page change | the next page fades up |
 
    Visitors who ask their system for reduced motion get none of it.
-4. **Two choices are remembered in the browser** (`localStorage`): light or dark (`theme`) and
-   how Notes is arranged (`notes-view`). A small inline script in `Page.astro` reads them before
-   the page paints, so nothing flashes. With no saved theme, the visitor's system setting decides.
+4. **The site uses the light palette.** `Page.astro` restores the saved Notes arrangement
+   (`notes-view` in local storage) before the page paints.
 5. **Search** reads `/search.json`, a list of every title and description that is built with
    the site. Nothing typed into it leaves the browser.
 

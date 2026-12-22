@@ -17,9 +17,9 @@ export default defineConfig({
   ],
 
   markdown: {
-    // Code is coloured for both light and dark; the stylesheet picks which set shows
+    // Keep Shiki token variables for the site palette in editorial.css.
     shikiConfig: {
-      themes: { light: 'min-light', dark: 'min-dark' },
+      themes: { light: 'min-light' },
       defaultColor: false,
     },
     // LaTeX between $...$ and $$...$$, drawn at build time the way Obsidian draws it (MathJax)

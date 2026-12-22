@@ -45,6 +45,7 @@ const article = published && {
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     {description && <meta name="description" content={description} />}
@@ -61,24 +62,19 @@ const article = published && {
     <meta name="twitter:card" content="summary_large_image" />
     {article && <script type="application/ld+json" is:inline set:html={JSON.stringify(article)} />}
 
-    <!-- Runs before the page paints, so the theme and the saved Notes arrangement never flash.
-         Theme: the visitor's saved choice, otherwise whatever their system is set to. -->
+    <!-- Restore the saved Notes arrangement before the page paints. -->
     <script is:inline>
       (() => {
         const root = document.documentElement;
         const restore = () => {
-          let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           let notes = 'date';
           try {
-            const saved = localStorage.getItem('theme');
-            if (saved === 'dark' || saved === 'light') dark = saved === 'dark';
             const view = localStorage.getItem('notes-view');
             if (view === 'contents') notes = view;
           } catch {
             /* storage can be blocked; the defaults apply */
           }
           root.classList.add('js'); // lets the stylesheet hide things that will rise in
-          root.classList.toggle('dark', dark);
           root.dataset.nv = notes;
         };
         restore();
