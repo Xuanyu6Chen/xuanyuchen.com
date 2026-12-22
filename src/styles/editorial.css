@@ -1089,20 +1089,20 @@ kbd {
   }
 }
 
-/* ---------- Notes, Contents: each topic as a book's table of contents ---------- */
+/* ---------- Notes, By topic ---------- */
 .contents {
   display: none;
 }
 html[data-nv='contents'] .contents {
   display: grid;
-  gap: 70px;
 }
 .book {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
   gap: 48px;
   border-top: 1px solid var(--fg);
-  padding-top: 22px;
+  padding: 25px 0 29px;
+  align-items: start;
 }
 .book-k {
   font-size: 11px;
@@ -1127,12 +1127,14 @@ html[data-nv='contents'] .contents {
   color: var(--muted);
 }
 .book-part {
+  font-weight: 400;
+  color: var(--acc);
   margin: 26px 0 6px;
   font-family: var(--serif);
   font-style: italic;
   font-size: 24px;
 }
-.book-part:first-child {
+.book-l li:first-child .book-part {
   margin-top: 0;
 }
 .book-part span {
@@ -1151,12 +1153,13 @@ html[data-nv='contents'] .contents {
   padding: 8px 0;
 }
 .book-n {
-  min-width: 26px;
+  min-width: 23px;
   font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .book-t {
+  overflow-wrap: anywhere;
   font-size: 17px;
   line-height: 1.35;
   transition: color 0.2s;
@@ -1167,7 +1170,7 @@ html[data-nv='contents'] .contents {
   border-bottom: 1px dotted var(--dot);
   translate: 0 -4px;
 }
-.book-l time {
+.book-l time, .book-count, .book-more time {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -1177,48 +1180,57 @@ html[data-nv='contents'] .contents {
 .book-l a:hover .book-t {
   color: var(--acc);
 }
-/* each topic's notes fold away under one line: count, latest date, + / −. The heading opens it too (site.ts) */
-.book-s {
+.book-count {
+  font-weight: 450;
+}
+.book-k .book-count:not(:only-child)::before {
+  content: '·';
+  margin: 0 11px;
+  font-size: 14px;
+}
+.book-list {
+  min-width: 0;
+  margin-top: -7px;
+}
+.book-more {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 8px 0;
-  list-style: none;
-  cursor: pointer;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  transition: color 0.2s;
+  margin: 4px 0 -6px 35px;
 }
-.book-s::-webkit-details-marker {
-  display: none;
+.book-more a, .book-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 0;
+  color: var(--gold);
+  font: 600 15px/1.45 var(--sans);
 }
-.book-s time {
-  white-space: nowrap;
+.book-more a span, .book-back span {
+  font-size: 19px;
+  line-height: 1;
 }
-.book-x {
-  margin-left: auto;
-  min-width: 1ch;
-  font: 400 22px/0.5 var(--sans);
-  color: var(--acc);
-  text-align: center;
+.book-more a:hover, .book-back:hover, .book-l a:hover .book-t {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
 }
-.book-x::before {
-  content: '+';
+.book-full {
+  border-top: 1px solid var(--line);
 }
-.book-d[open] .book-x::before {
-  content: '\2212';
+.book-back {
+  margin-top: 12px;
 }
-.book-d[open] > .book-s {
-  margin-bottom: 14px;
+.book-full .book {
+  border-top: 0;
+  padding-top: 13px;
 }
-.book-s:hover,
-.book:has(.book-h:hover) .book-s {
-  color: var(--acc);
-}
-.contents .book-h {
-  cursor: pointer;
+@media (min-width: 861px) {
+  .book-full .book-h {
+    position: sticky;
+    top: 32px;
+  }
 }
 
 /* ---------- A note: related notes at the end ---------- */
@@ -1282,11 +1294,40 @@ html[data-nv='contents'] .contents {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
+  .book-more {
+    margin-left: 0;
+  }
+  .book-more a, .book-back {
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .book-l a {
+    min-height: 44px;
+    gap: 9px;
+  }
+  .book-n {
+    min-width: 17px;
+  }
+  .book-t, .book-a {
+    font-size: 17px;
+  }
+  .book-more time {
+    font-size: 10px;
+    letter-spacing: .07em;
+  }
+}
+@media (max-width: 355px) {
+  .book-more time {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
   .book-l time,
-  .book-s time,
   .book-dots {
     display: none;
   }
+}
+@media (max-width: 860px) {
   .related-g {
     grid-template-columns: minmax(0, 1fr);
   }

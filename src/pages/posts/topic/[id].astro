@@ -1,0 +1,26 @@
+---
+import Page from '../../../layouts/Page.astro';
+import NotesHeading from '../../../components/NotesHeading.astro';
+import NoteTopic from '../../../components/NoteTopic.astro';
+import { getNotes } from '../../../lib/content';
+import { noteTopics, previewSize, type NoteTopic as Topic } from '../../../lib/noteTopics';
+
+export async function getStaticPaths() {
+  return noteTopics(await getNotes())
+    .filter((topic) => topic.notes.length > previewSize)
+    .map((topic) => ({ params: { id: topic.id }, props: { topic } }));
+}
+
+interface Props {
+  topic: Topic;
+}
+const { topic } = Astro.props;
+---
+
+<Page title={topic.title} description={topic.about}>
+  <NotesHeading />
+  <div class="book-full">
+    <a class="book-back" href="/posts/"><span aria-hidden="true">←</span> All topics</a>
+    <NoteTopic topic={topic} full />
+  </div>
+</Page>

@@ -113,13 +113,11 @@ October 2026 (`/posts/2026-03-21-<name>/`), `/projects/` (now `/work/`) and `/ab
    1.2% of the picture's width, with a thin strip added below when the corner holds content) by a
    stamp tool kept outside this repository. Stamp a new figure of your own before it goes up.
    Figures from other sources stay unstamped.
-3. A new topic is one line in `topics` in `site.config.ts`; its `subject` is shown above each
-   of its notes' titles and sets their cover colour, and `about` is a line shown under the topic in
-   Contents. `sections` (optional) splits the topic in Contents into parts, each starting at a
-   note's `order`; notes before the first section stay loose. A note whose topic is not listed
-   there shows under "Other notes". In Contents each topic's list is folded away under one line
-   (its count, latest date and +), opened by that line or the topic's heading. The open ones stay
-   open for the visit (`5b` in `src/scripts/site.ts`, `.book-d` in `editorial.css`).
+3. Add a topic to `topics` in `site.config.ts`. In **By topic**, `subject` appears above the title
+   and `about` below it. Unlisted topics go under “Other notes”. The overview shows the first
+   three notes in reading order. Longer series have a “View all” link to `/posts/topic/<id>/`.
+   Optional `sections` divide the full list into parts starting at each specified note order.
+   Notes before the first section appear above the parts.
 
 4. Beyond standard Markdown, a note may use what Obsidian writes (`src/lib/markdown.mjs`):
 

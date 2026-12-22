@@ -1,0 +1,61 @@
+---
+import { longDate, noteUrl } from '../lib/content';
+import { shortTitle } from '../lib/links';
+import { previewSize, type NoteTopic } from '../lib/noteTopics';
+
+interface Props {
+  topic: NoteTopic;
+  full?: boolean;
+}
+const { topic, full = false } = Astro.props;
+const count = topic.notes.length;
+const more = !full && count > previewSize;
+const notes = more ? topic.notes.slice(0, previewSize) : topic.notes;
+const latest = new Date(Math.max(...topic.notes.map((note) => note.data.pubDate.getTime())));
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+let part = 0;
+---
+
+<section class="book" data-rv aria-labelledby={`topic-${topic.id}`}>
+  <header class="book-h">
+    <p class="book-k">
+      {topic.subject && <span>{topic.subject}</span>}
+      <span class="book-count">{count} {count === 1 ? 'note' : 'notes'}</span>
+    </p>
+    <h3 id={`topic-${topic.id}`}>{topic.title}</h3>
+    {topic.about && <p class="book-a">{topic.about}</p>}
+  </header>
+  <div class="book-list">
+    <ol class="book-l">
+      {notes.map((note) => {
+        const order = note.data.series?.order;
+        const section = !more && topic.sections?.find((item) => item.from === order);
+        if (section) part++;
+        return (
+          <li>
+            {section && (
+              <h4 class="book-part">
+                <span>Part {roman[part - 1] ?? part}</span>
+                {section.title}
+              </h4>
+            )}
+            <a href={noteUrl(note)}>
+              <span class="book-n">{count === 1 ? String(order ?? 1).padStart(2, '0') : order}</span>
+              <span class="book-t">{shortTitle(note.data.title)}</span>
+              <span class="book-dots" aria-hidden="true" />
+              <time datetime={note.data.pubDate.toISOString()}>{longDate(note.data.pubDate)}</time>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+    {more && (
+      <div class="book-more">
+        <a href={`/posts/topic/${topic.id}/`} aria-label={`View all ${count} notes in ${topic.title}`}>
+          View all {count} notes <span aria-hidden="true">→</span>
+        </a>
+        <time datetime={latest.toISOString()}>Latest {longDate(latest)}</time>
+      </div>
+    )}
+  </div>
+</section>
